@@ -1,3 +1,5 @@
+create database fitnessfanatics;
+
 create table exercises(
 	exercise_ID int primary key,
 	exercise_name varchar(25) not null,
