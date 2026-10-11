@@ -32,15 +32,17 @@
 <script>
     function showMessage() {
         const form = document.querySelector("form");
+
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
         }
+
         document.getElementById("message").style.display = "block";
 
         setTimeout(function() {
             window.location.href = "/";
-        }, 1000
+        }, 2000);
     }
 </script>
     <button onclick="window.location.href='http://127.0.0.1:5000/register';">Register</button>
