@@ -5,4 +5,49 @@
 
 {% block content %}
     <h1>Sign Up</h1>
+    <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+            <label for="Email">Email:</label>
+            <input type="email"
+                id="Email"
+                name="Email"
+                placeholder="Enter your email..."
+                required>
+        </div>
+        <div class="form-group">
+            <label for="Password">Password:</label>
+            <input type="password" id="Password"
+                    name="Password"
+                    placeholder="Enter your password..."
+                    minlength="8"
+                    required>
+        </div>
+        <div class="form-group">
+            <button type="submit">Sign Up</button>
+        </div>
+        <p id="message" style="display: none; color: green;">
+            Sign up successful! Redirecting to the home page...
+        </p>
+    </form>
+
+    <script>
+        function showMessage() {
+            const form = document.querySelector("form");
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            document.getElementById("message").style.display = "block";
+            setTimeout(function() {
+                window.location.href = "/";
+            }, 2000);
+        }
+
+        document.querySelector("form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            showMessage();
+        });
+    </script>
 {% endblock %}

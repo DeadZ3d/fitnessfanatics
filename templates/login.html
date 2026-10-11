@@ -35,15 +35,11 @@
 
         if (!form.checkValidity()) {
             form.reportValidity();
-            return;
-        }
-
+            return;}
         document.getElementById("message").style.display = "block";
-
         setTimeout(function() {
             window.location.href = "/";
-        }, 2000);
-    }
+        }, 2000);}
 </script>
     <button onclick="window.location.href='http://127.0.0.1:5000/register';">Register</button>
 </div>
