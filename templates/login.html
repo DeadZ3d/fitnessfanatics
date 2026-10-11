@@ -4,5 +4,46 @@
 {% block title %}Login{% endblock %}
 
 {% block content %}
-    <h1>User Login Page</h1>
+    <h1>Login</h1>
+    <form method="POST" action="{{ url_for('login') }}">
+<div class="form-group">
+<label for="Email">Email:</label>
+<input type="email" 
+    id="Email" 
+    name="Email" 
+    placeholder="Enter your email..."
+    required>
+</div>
+<div class="form-group">
+    <label for="Password">Password:</label>
+    <input type="password" id="Password" 
+            name="Password" 
+            placeholder="Enter your password..."
+            minlength="8"
+            required>
+</div>
+<div class="form-group">
+    <button type="button" onclick="showMessage()">Login</button>
+
+<p id="message" style="display: none; color: green;">
+    Login Successful! Redirecting to the home page...
+</p>
+
+<script>
+    function showMessage() {
+        const form = document.querySelector("form");
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        document.getElementById("message").style.display = "block";
+
+        setTimeout(function() {
+            window.location.href = "/";
+        }, 1000
+    }
+</script>
+    <button onclick="window.location.href='http://127.0.0.1:5000/register';">Register</button>
+</div>
+</form>
 {% endblock %}

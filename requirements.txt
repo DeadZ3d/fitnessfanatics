@@ -1,9 +1,0 @@
-flask
-python-dotenv
-flask-smorest
-pyodbc
-flask-wtf
-wtforms
-sqlalchemy
-flask-sqlalchemy
-flask-login
