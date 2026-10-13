@@ -1,6 +1,8 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from workoutgenerator import generate_workout, MUSCLE_GROUPS, EQUIPMENT, GOALS, EXPERIENCE, SESSION_LENGTHS
 
+
+
 app = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 app.secret_key = 'dev'  # needed to remember the user's goals while they click around
 
