@@ -1,0 +1,11 @@
+
+# Run this file on terminal with the command: python ./requirements.txt
+# before you run the app.py
+
+flask-login
+flask-wtf
+wtforms
+flask-bcrypt
+flask-sqlalchemy
+flask
+

@@ -5,35 +5,74 @@
 {% block content %}
     <h1>Sign Up</h1>
     <form method="POST" action="{{ url_for('register') }}">
+        {{ form.hidden_tag() }}
         <div class="form-group">
-            <label for="FirstName">First Name:</label>
-            <input type="text" id="FirstName" name="FirstName" placeholder="First Name">
+            {{ form.first_name.label("First Name:") }}
+            {{ form.first_name(id="FirstName", placeholder="First Name") }}
+            {% for error in form.first_name.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
         </div>
+
         <div class="form-group">
-            <label for="LastName">Last Name:</label>
-            <input type="text" id="LastName" name="LastName" placeholder="Last Name">
+            {{ form.last_name.label("Last Name:") }}
+            {{ form.last_name(id="LastName", placeholder="Last Name") }}
+            {% for error in form.last_name.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
         </div>
+
         <div class="form-group">
-            <label for="Email">Email:</label>
-            <input type="text" id="Email" name="Email" placeholder="Enter your email...">
+            {{ form.gender.label("Gender:") }}
+            {{ form.gender(id="Gender", placeholder="Gender") }}
+            {% for error in form.gender.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
         </div>
+
         <div class="form-group">
-            <label for="Password">Password:</label>
-            <input type="password" id="Password" name="Password" placeholder="Enter your password...">
+            {{ form.age.label("Age:") }}
+            {{ form.age(id="Age", placeholder="Age") }}
+            {% for error in form.age.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
         </div>
+
         <div class="form-group">
-            <button type="submit">Sign Up</button>
+            {{ form.weight.label("Weight:") }}
+            {{ form.weight(id="Weight", placeholder="Weight") }}
+            {% for error in form.weight.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
         </div>
-        <p id="message" style="display: none; color: green;">
-            Sign up successful! Redirecting...
-        </p>
+
+        <div class="form-group">
+            {{ form.height.label("Height:") }}
+            {{ form.height(id="Height", placeholder="Height") }}
+            {% for error in form.height.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.email.label("Email:") }}
+            {{ form.email(id="Email", placeholder="Enter your email...") }}
+            {% for error in form.email.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.password.label("Password:") }}
+            {{ form.password(id="Password", placeholder="Enter your password...") }}
+            {% for error in form.password.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+        </div>
+
+        <div class="form-group">
+        {{ form.submit(class="submit-button") }}
+        </div>
     </form>
 
-    <script>
-        document.querySelector("form").addEventListener("submit", function(event) {
-            event.preventDefault();
-            document.getElementById("message").style.display = "block";
-            setTimeout(() => this.submit(), 1500);
-        });
-    </script>
 {% endblock %}
