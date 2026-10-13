@@ -1,8 +1,45 @@
 {% extends 'base.html' %}
 
-
 {% block title %}Profile & Goals{% endblock %}
 
 {% block content %}
     <h1>My Profile and Goals</h1>
+    <p>Answer a few questions so we can build your workouts.</p>
+    <form method="POST" action="{{ url_for('profile') }}">
+        <div class="form-group">
+            <label for="goal">What is your goal?</label>
+            <select name="goal" id="goal">
+                {% for option in goal_options %}
+                    <option value="{{ option }}" {% if option == goals.goal %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="experience">Experience level:</label>
+            <select name="experience" id="experience">
+                {% for option in experience_options %}
+                    <option value="{{ option }}" {% if option == goals.experience %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="equipment">What equipment do you have?</label>
+            <select name="equipment" id="equipment">
+                {% for option in equipment_options %}
+                    <option value="{{ option }}" {% if option == goals.equipment %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="minutes">How long do you want to work out?</label>
+            <select name="minutes" id="minutes">
+                {% for option in minute_options %}
+                    <option value="{{ option }}" {% if option == goals.minutes %}selected{% endif %}>{{ option }} minutes</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <button type="submit">Save</button>
+        </div>
+    </form>
 {% endblock %}

@@ -1,53 +1,39 @@
 {% extends 'base.html' %}
 
-
 {% block title %}Sign Up{% endblock %}
 
 {% block content %}
     <h1>Sign Up</h1>
-    <form method="POST" action="{{ url_for('login') }}">
+    <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+            <label for="FirstName">First Name:</label>
+            <input type="text" id="FirstName" name="FirstName" placeholder="First Name">
+        </div>
+        <div class="form-group">
+            <label for="LastName">Last Name:</label>
+            <input type="text" id="LastName" name="LastName" placeholder="Last Name">
+        </div>
         <div class="form-group">
             <label for="Email">Email:</label>
-            <input type="email"
-                id="Email"
-                name="Email"
-                placeholder="Enter your email..."
-                required>
+            <input type="text" id="Email" name="Email" placeholder="Enter your email...">
         </div>
         <div class="form-group">
             <label for="Password">Password:</label>
-            <input type="password" id="Password"
-                    name="Password"
-                    placeholder="Enter your password..."
-                    minlength="8"
-                    required>
+            <input type="password" id="Password" name="Password" placeholder="Enter your password...">
         </div>
         <div class="form-group">
             <button type="submit">Sign Up</button>
         </div>
         <p id="message" style="display: none; color: green;">
-            Sign up successful! Redirecting to the home page...
+            Sign up successful! Redirecting...
         </p>
     </form>
 
     <script>
-        function showMessage() {
-            const form = document.querySelector("form");
-
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return;
-            }
-
-            document.getElementById("message").style.display = "block";
-            setTimeout(function() {
-                window.location.href = "/";
-            }, 2000);
-        }
-
         document.querySelector("form").addEventListener("submit", function(event) {
             event.preventDefault();
-            showMessage();
+            document.getElementById("message").style.display = "block";
+            setTimeout(() => this.submit(), 1500);
         });
     </script>
 {% endblock %}
