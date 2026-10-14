@@ -117,7 +117,7 @@ def profile():
             'equipment': request.form.get('equipment', 'Dumbbells'),
             'minutes': int(request.form.get('minutes', 30)),
         }
-        return redirect(url_for('/'))
+        return redirect(url_for('home'))
     return render_template('profile.html', goals=get_goals(), goal_options=GOALS,
                            experience_options=EXPERIENCE, equipment_options=EQUIPMENT,
                            minute_options=SESSION_LENGTHS)
