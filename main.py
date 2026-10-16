@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-from flask_login import LoginManager, login_user
+from flask_login import login_user, LoginManager, login_required, logout_user
 from workoutgenerator import generate_workout, MUSCLE_GROUPS, EQUIPMENT, GOALS, EXPERIENCE, SESSION_LENGTHS
 from classes.login_form import LoginForm
 from classes.register_form import RegisterForm
@@ -83,7 +83,7 @@ def login():
         email = form.email.data.strip().lower()
         password = form.password.data
 
-        # Check if the email is already with an user account.
+        # Check if the email is already with a user account.
         auth = AuthenticationTable.query.filter_by(
             user_email=email
         ).first()
@@ -95,18 +95,28 @@ def login():
 
             if user:
                 login_user(user)
-                return redirect(url_for('home'))
+
+                return redirect(url_for('user_logged'))
 
         flash('Invalid email or password.', 'error')
 
     return render_template('login.html', form=form)
 
-# Doesn't do anything for the moment.
-# Will work on it to have the user's sessions and have him be able to
-# log out.
+
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(Users, int(user_id))
+
+@app.route('/user_logged', methods=['GET', 'POST'])
+@login_required
+def user_logged():
+    return render_template('user_logged.html')
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('login'))
 
 @app.route('/profile', methods=['GET', 'POST'])
 def profile():
