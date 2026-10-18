@@ -96,7 +96,7 @@ def login():
             if user:
                 login_user(user)
 
-                return redirect(url_for('user_logged'))
+                return redirect(url_for('home'))
 
         flash('Invalid email or password.', 'error')
 
@@ -107,10 +107,6 @@ def login():
 def load_user(user_id):
     return db.session.get(Users, int(user_id))
 
-@app.route('/user_logged', methods=['GET', 'POST'])
-@login_required
-def user_logged():
-    return render_template('user_logged.html')
 
 @app.route('/logout')
 @login_required
@@ -133,6 +129,10 @@ def profile():
                            minute_options=SESSION_LENGTHS)
 
 
+
+@app.route('/about')
+def about():
+    return render_template('about.html')
 @app.route('/')
 def home():
     return render_template('home.html', goals=get_goals())
@@ -146,6 +146,11 @@ def workouts():
     if group:
         workout = generate_workout(group, goals['equipment'], goals['goal'], goals['experience'], goals['minutes'])
     return render_template('workouts.html', groups=MUSCLE_GROUPS, group=group, workout=workout, goals=goals)
+
+@app.route('/calorie_calculator')
+def calorie_calculator():
+    return render_template('calorie_calculator.html')
+
 
 
 if __name__ == '__main__':

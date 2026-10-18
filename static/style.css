@@ -3,6 +3,10 @@ body {
   margin: 0;
   font-family: Arial, sans-serif;
 }
+.nav-logo{
+  width: 100px;
+  height: auto;
+}
 
 .navbar ul {
   display: flex;
@@ -56,3 +60,4 @@ th, td {
 th {
   background-color: #f1f1f1;
 }
+
