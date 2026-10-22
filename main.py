@@ -151,7 +151,9 @@ def workouts():
 def calorie_calculator():
     return render_template('calorie_calculator.html')
 
-
+@app.route('/setup_questionnaire')
+def setup_questionnaire():
+    return render_template('setup_questionnaire.html')
 
 if __name__ == '__main__':
     app.run(debug=True)

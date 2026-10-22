@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Setup Questionnaire{% endblock %}
+
+{% block content %}
+    <div class="questionnaire">
+        <h1>What's your main goal?</h1>
+        <h4>Your workouts and meals are build around this. You can change
+        it any time.</h4>
+        <div class="setup">
+            <button class="setup-button">Lose weight</button>
+            <button class="setup-button">Build muscle</button>
+            <button class="setup-button">Overall health</button>
+        </div>
+        <h1>How much have you exercises before?</h1>
+        <h4>No wrong answers. This just sets a comfortable
+        starting point.</h4>
+        <div class="setup">
+            <button class="setup-button">Brand new</button>
+            <button class="setup-button">A little</button>
+            <button class="setup-button">Regularly</button>
+        </div>
+        <h1>When can you work out?</h1>
+        <div class="setup">
+            <div class="frequency"></div>
+                <h4>Days per week</h4>
+                <button class="setup-button">2</button>
+                <button class="setup-button">3</button>
+                <button class="setup-button">4</button>
+                <button class="setup-button">5</button>
+
+                <h4>How long per session</h4>
+                <button class="setup-button">20 minutes</button>
+                <button class="setup-button">25 minutes</button>
+                <button class="setup-button">30 minutes</button>
+                <button class="setup-button">45 minutes</button>
+
+                <h4>Best time of day</h4>
+                <button class="setup-button">Morning</button>
+                <button class="setup-button">Midday</button>
+                <button class="setup-button">Evening</button>
+        </div>
+        <div class="setup">
+            <div class="food-preferences">
+                <h1>Any food preferences?</h1>
+                <h4>Pick all that apply. We plan breakfast, lunch
+                and dinner around them.</h4>
+                <button class="setup-button">No restrictions</button>
+                <button class="setup-button">Vegetarian</button>
+                <button class="setup-button">Vegan</button>
+                <button class="setup-button">Dairy-free</button>
+                <button class="setup-button">Gluten-free</button>
+                <button class="setup-button">No pork</button>
+                <button class="setup-button">Nut allergy</button>
+            </div>
+        </div>
+
+    </div>
+
+     <div class="next-button">
+         <button><a href="{{ url_for('login') }}" class="continue-button">
+            Continue
+         </a></button>
+        </div>
+
+{% endblock %}
+
+<script>
+const btn = document.getElementsByClassName('setup-button');
+btn.addEventListener('click', function() {
+  this.classList.toggle('selected');
+});
+</script>
