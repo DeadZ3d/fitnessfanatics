@@ -1,7 +1,10 @@
 # created by virtualenv automatically
-.venv/Lib
-.idea/
+
 .env
-.venv/
+
+.idea
+
+.venv
+
 __pycache__/
 *.py[cod]
