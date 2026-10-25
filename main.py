@@ -1,21 +1,23 @@
+from dotenv import load_dotenv
+load_dotenv()
+import click
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_login import login_user, LoginManager, login_required, logout_user
+from sqlalchemy import select
+from database.models import User, User_Authentication
 from workoutgenerator import generate_workout, MUSCLE_GROUPS, EQUIPMENT, GOALS, EXPERIENCE, SESSION_LENGTHS
 from classes.login_form import LoginForm
 from classes.register_form import RegisterForm
-from classes.database_classes import AuthenticationTable, Users
-from database.database_extension import db, bcrypt
-from database.database_config import Config
-
+from database_extension import bcrypt
+from database.database import SessionLocal, Base, engine
+from database_config import Config
 app = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 
 app.config.from_object(Config)
-db.init_app(app)
+login_manager = LoginManager()
+login_manager.init_app(app)
 bcrypt.init_app(app)
 
-# Started for the whole login process
-# having sessions for the users while logged in
-# doesn't do anything for now.
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = 'login'
@@ -35,41 +37,50 @@ def register():
 
     # Getting the data from the form and adding a new user into users table.
     if form.validate_on_submit():
+        session = SessionLocal()
+
         try:
-            new_user = Users(
-                first_name = form.first_name.data,
-                last_name = form.last_name.data,
-                gender = form.gender.data,
-                age = form.age.data,
-                weight = form.weight.data,
-                height = form.height.data,
+            # Create the user record.
+            new_user = User(
+                first_name=form.first_name.data,
+                last_name=form.last_name.data,
+                gender=form.gender.data,
+                age=form.age.data,
+                weight=form.weight.data,
+                height=form.height.data,
             )
 
-            db.session.add(new_user)
-            db.session.flush()
+            session.add(new_user)
+            session.flush()
 
-            # Hashing the password given from the user.
-            hashed_password = bcrypt.generate_password_hash(form.password.data).decode('utf-8')
+            # Hash the password.
+            hashed_password = bcrypt.generate_password_hash(
+                form.password.data
+            ).decode('utf-8')
 
-            # Adding a new record into user_authentication table with the hashed password and email.
-            new_auth = AuthenticationTable(
-                id_user = new_user.user_id,
-                user_email = form.email.data,
-                hashed_password = hashed_password
-                )
+            # Create the authentication record.
+            new_auth = User_Authentication(
+                user_id=new_user.user_id,
+                email=form.email.data,
+                password=hashed_password,
+            )
 
-            db.session.add(new_auth)
-            db.session.commit()
+            session.add(new_auth)
+            session.commit()
 
-            # If no problem did occur, confirm that the account was created.
-            print('New account created successfully!')
+            flash('Account created successfully!', 'success')
             return redirect(url_for('login'))
 
-        # Give error when something goes wrong.
         except Exception:
-            db.session.rollback()
-            app.logger.error('Registration failed!!!')
-            raise
+            session.rollback()
+            app.logger.exception('Registration failed')
+            flash(
+                'An error occurred while creating your account. Please try again.',
+                'error'
+            )
+
+        finally:
+            session.close()
 
     return render_template('register.html', form=form)
 
@@ -83,29 +94,43 @@ def login():
         email = form.email.data.strip().lower()
         password = form.password.data
 
-        # Check if the email is already with a user account.
-        auth = AuthenticationTable.query.filter_by(
-            user_email=email
-        ).first()
+        session = SessionLocal()
 
-        if auth and bcrypt.check_password_hash(
-            auth.hashed_password, password
-        ):
-            user = db.session.get(Users, auth.id_user)
+        try:
+            statement = select(User_Authentication).where(
+                User_Authentication.email == email
+            )
 
-            if user:
-                login_user(user)
+            auth = session.scalar(statement)
 
-                return redirect(url_for('home'))
+            if auth and bcrypt.check_password_hash(
+                    auth.password, password
+            ):
+                user = session.get(User, auth.user_id)
 
-        flash('Invalid email or password.', 'error')
+                if user:
+                    login_user(user)
+                    return redirect(url_for('home'))
+
+            flash('Invalid email address or password.', 'error')
+
+        except Exception:
+            app.logger.exception('Login failed')
+            flash('An error occurred while logging in.', 'error')
+
+        finally:
+            session.close()
 
     return render_template('login.html', form=form)
 
-
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(Users, int(user_id))
+    session = SessionLocal()
+
+    try:
+        return session.get(User, int(user_id))
+    finally:
+        session.close()
 
 
 @app.route('/logout')
@@ -155,5 +180,11 @@ def calorie_calculator():
 def setup_questionnaire():
     return render_template('setup_questionnaire.html')
 
+# Creates the database tables
+@app.cli.command("init-db")
+def init_db_command():
+    Base.metadata.create_all(bind=engine)
+    click.echo("Database tables initialized successfully.")
+
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=False)

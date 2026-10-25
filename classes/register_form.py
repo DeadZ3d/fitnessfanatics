@@ -1,28 +1,39 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, EmailField, PasswordField, SubmitField
 from wtforms.fields.numeric import IntegerField
-from wtforms.validators import InputRequired, Length, ValidationError
-from classes.database_classes import AuthenticationTable
-
-# Form when user is trying to register his account.
+from wtforms.validators import InputRequired, Length, ValidationError, Email
+from sqlalchemy import select
+from database.database import SessionLocal
+from database.models import User_Authentication
 
 
 class RegisterForm(FlaskForm):
-    first_name = StringField(validators=[InputRequired(),Length(min=3,max=15)])
-    last_name = StringField(validators=[InputRequired(), Length(min=4, max=25)])
-    gender = StringField(validators=[InputRequired(),Length(min=4,max=6)])
+    first_name = StringField(validators=[InputRequired(), Length(max=50)])
+    last_name = StringField(validators=[InputRequired(), Length(max=50)])
+    gender = StringField(validators=[InputRequired(), Length(max=50)])
     age = IntegerField(validators=[InputRequired()])
     weight = IntegerField(validators=[InputRequired()])
     height = IntegerField(validators=[InputRequired()])
-    email = EmailField(validators=[InputRequired(), Length(max=70)])
-    password = PasswordField(validators=[InputRequired(),Length(min=10,max=30)])
+    email = EmailField(validators=[InputRequired(), Email(), Length(max=100),])
+    password = PasswordField(validators=[InputRequired(), Length(max=200)])
 
     submit = SubmitField('Sign Up')
 
-    # Checking if the email is already associated with another account.
-
     def validate_email(self, email):
-       existing_email = AuthenticationTable.query.filter_by(
-           user_email=email.data).first()
-       if existing_email:
-           raise (ValidationError('Username already exists.Please choose another username.'))
+        session = SessionLocal()
+
+        try:
+            statement = select(User_Authentication).where(
+                User_Authentication.email == email.data
+            )
+
+            existing_email = session.scalar(statement)
+
+            if existing_email:
+                raise ValidationError(
+                    'This email is already registered. '
+                    'Please use another email address.'
+                )
+
+        finally:
+            session.close()
