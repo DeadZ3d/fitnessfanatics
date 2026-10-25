@@ -5,7 +5,7 @@ BASE_DIR = os.path.dirname(
 )
 
 DATABASE_PATH = os.path.join(
-    BASE_DIR, 'database', 'database.db'
+    BASE_DIR, 'database', 'fitnessfanatics.db'
 )
 
 
