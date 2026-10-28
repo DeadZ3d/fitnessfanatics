@@ -1,0 +1,45 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+    <h1>Login</h1>
+
+<form method="POST" action="{{ url_for('login') }}">
+    {{ form.hidden_tag() }}
+
+    <div class="form-group">
+        {{ form.email.label("Email:") }}
+        {{ form.email(id="Email", placeholder="Enter your email...") }}
+
+        {% for error in form.email.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+
+    <div class="form-group">
+        {{ form.password.label("Password:") }}
+        {{ form.password(id="Password", placeholder="Enter your password...") }}
+
+        {% for error in form.password.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+
+   <div class="form-group">
+        {{ form.submit(class="submit-button", value="Login") }}
+
+        <a href="{{ url_for('register') }}" class="submit-button">
+            Register
+        </a>
+   </div>
+</form>
+
+    <script>
+        const message = document.getElementById('message');
+
+        if (message) {
+        message.style.display = 'block';
+        }
+    </script>
+{% endblock %}

@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base/base.html' %}
 
 {% block title %}Setup Questionnaire{% endblock %}
 
@@ -58,7 +58,7 @@
     </div>
 
      <div class="next-button">
-         <button><a href="{{ url_for('login') }}" class="continue-button">
+         <button><a href="{{ url_for('home') }}" class="continue-button">
             Continue
          </a></button>
         </div>
