@@ -1,5 +1,8 @@
 from dotenv import load_dotenv
 from sqlalchemy import select
+
+from classes.questionnare_form import QuestionnaireForm
+from functions.goal_selected import goal_selected
 from functions.login_form_validation import login_form_validation
 from functions.register_form_validation import register_form_validation
 load_dotenv()
@@ -141,10 +144,35 @@ def workouts():
 def calorie_calculator():
     return render_template('profile/calorie_calculator.html')
 
-@app.route('/setup_questionnaire')
+# Getting the user's current goal
+@app.route('/setup_questionnaire', methods=['GET', 'POST'])
 @login_required
 def setup_questionnaire():
-    return render_template('account_setup/setup_questionnaire.html')
+    with SessionLocal() as session:
+
+        existing_goal = session.scalar(
+            select(Goal).where(
+                Goal.user_id == int(current_user.get_id())
+            )
+        )
+
+    # Go to home page if the user already has a goal
+    if existing_goal is not None:
+        return redirect(url_for('home'))
+
+
+    form = QuestionnaireForm()
+
+    if form.validate_on_submit():
+
+        selected_goal = form.goal.data
+        user_id = int(current_user.get_id())
+
+        goal_selected(user_id, selected_goal)
+
+        return redirect(url_for('home'))
+
+    return render_template('account_setup/setup_questionnaire.html', form=form)
 
 # Creates the database tables
 @app.cli.command("init-db")

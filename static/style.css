@@ -61,24 +61,34 @@ th {
   background-color: #f1f1f1;
 }
 
-.questionnaire{
-  margin-bottom: 100px;
+
+
+.questionnaire-option {
+    display: inline-block;
+    margin: 8px;
 }
 
-.continue-button{
-  text-align: center;
-  margin: 0 auto;
+.questionnaire-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
 }
 
-.next-button{
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.questionnaire-option label {
+    display: inline-block !important;
+    padding: 15px 25px !important;
+    border: 2px solid #333 !important;
+    border-radius: 8px !important;
+    background: white !important;
+    color: black !important;
+    cursor: pointer;
 }
 
+.questionnaire-option label:hover {
+    background: #eee !important;
+}
 
-.selected{
-  background-color: #3498db;
-  color: limegreen;
+.questionnaire-option input[type="radio"]:checked + label {
+    background: green !important;
+    color: white !important;
+    border-color: green !important;
 }
