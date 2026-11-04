@@ -23,3 +23,8 @@ class Config:
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # USDA FoodData Central key for the meal planner and food search.
+    # Free at https://fdc.nal.usda.gov/api-key-signup. DEMO_KEY works for
+    # trying things out, but it only allows 30 requests an hour.
+    USDA_API_KEY = os.environ.get('USDA_API_KEY', 'DEMO_KEY')

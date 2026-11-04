@@ -11,6 +11,12 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from flask_login import login_user, LoginManager, login_required, logout_user, current_user
 from database.models import User, Goal
 from functions.workoutgenerator import generate_workout, MUSCLE_GROUPS, EQUIPMENT, GOALS, EXPERIENCE, SESSION_LENGTHS
+from functions.food_cache import prefetch_all
+from functions.meal_plan_service import get_week_plan, regenerate_week_plan
+from functions.meal_planner import ProfileIncomplete
+from functions.questionnaire_goals import planner_goals
+from functions.upgrade_meal_tables import upgrade_meal_tables
+from functions.usda_api import UsdaApiError, fdc_url, search_foods
 from classes.login_form import LoginForm
 from classes.register_form import RegisterForm
 from database_extension import bcrypt
@@ -33,6 +39,14 @@ def get_goals():
     goals = {'goal': 'Maintenance', 'experience': 'Beginner', 'equipment': 'Dumbbells', 'minutes': 30}
     goals.update(session.get('goals', {}))
     return goals
+
+
+# Makes the workout and meal pages use these questionnaire answers
+# keep_existing leaves the choices alone if they were already set in this session
+def remember_goals(goal_type, experience=None, minutes=None, keep_existing=False):
+    if keep_existing and 'goals' in session:
+        return
+    session['goals'] = {**get_goals(), **planner_goals(goal_type, experience, minutes)}
 
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -144,6 +158,51 @@ def workouts():
 def calorie_calculator():
     return render_template('profile/calorie_calculator.html')
 
+# This week's meal plan. It follows the goal and experience chosen in Profile & Goals.
+@app.route('/meals')
+@login_required
+def meals():
+    try:
+        meal_plan, api_error, was_rebuilt = get_week_plan(current_user, get_goals())
+    except ProfileIncomplete as exc:
+        return render_template('profile/meals.html', plan=None, profile_error=str(exc))
+
+    if was_rebuilt:
+        flash("Your goals changed, so this week's meal plan was updated.", 'meal-info')
+    if api_error:
+        flash(f'{api_error} Foods marked "est." use approximate values.', 'meal-error')
+    return render_template('profile/meals.html', plan=meal_plan, fdc_url=fdc_url)
+
+
+# Replaces this week's meal plan with a new one
+@app.route('/meals/regenerate', methods=['POST'])
+@login_required
+def regenerate_meals():
+    try:
+        _, api_error = regenerate_week_plan(current_user, get_goals())
+    except ProfileIncomplete as exc:
+        flash(str(exc), 'meal-error')
+    else:
+        flash("Here's a new plan for this week.", 'meal-success')
+        if api_error:
+            flash(f'{api_error} Foods marked "est." use approximate values.', 'meal-error')
+    return redirect(url_for('meals'))
+
+
+# Looks up the nutrition of any food on USDA FoodData Central
+@app.route('/meals/foods')
+@login_required
+def food_search():
+    query = request.args.get('q', '').strip()
+    results = []
+    if query:
+        try:
+            results = search_foods(query, page_size=15)
+        except UsdaApiError as exc:
+            flash(str(exc), 'meal-error')
+    return render_template('profile/food_search.html', query=query, results=results, fdc_url=fdc_url)
+
+
 # Getting the user's current goal
 @app.route('/setup_questionnaire', methods=['GET', 'POST'])
 @login_required
@@ -158,6 +217,9 @@ def setup_questionnaire():
 
     # Go to home page if the user already has a goal
     if existing_goal is not None:
+        # Use the saved goal for the workout and meal pages, unless
+        # Profile & Goals has already set them in this session
+        remember_goals(existing_goal.goal_type, keep_existing=True)
         return redirect(url_for('home'))
 
 
@@ -169,6 +231,7 @@ def setup_questionnaire():
         user_id = int(current_user.get_id())
 
         goal_selected(user_id, selected_goal)
+        remember_goals(selected_goal, form.experience.data, form.duration.data)
 
         return redirect(url_for('home'))
 
@@ -179,6 +242,23 @@ def setup_questionnaire():
 def init_db_command():
     Base.metadata.create_all(bind=engine)
     click.echo("Database tables initialized successfully.")
+
+# Saves the nutrition of every food the meal planner uses (from USDA)
+@app.cli.command("fetch-foods")
+def fetch_foods_command():
+    fetched, failed, error = prefetch_all()
+    click.echo(f"{fetched} foods saved from USDA, {failed} still using estimates.")
+    if error:
+        click.echo(f"Stopped calling the API: {error}")
+
+# Updates the meal planner tables of a database that was created before the
+# meal planner existed. Stops without changing anything if they hold data.
+@app.cli.command("upgrade-meal-tables")
+def upgrade_meal_tables_command():
+    try:
+        click.echo(upgrade_meal_tables())
+    except RuntimeError as exc:
+        click.echo(str(exc))
 
 if __name__ == '__main__':
     app.run(debug=True)
