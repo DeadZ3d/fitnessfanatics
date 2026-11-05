@@ -1,21 +1,21 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, EmailField, PasswordField, SubmitField
+from wtforms import StringField, EmailField, PasswordField, SubmitField, SelectField
 from wtforms.fields.numeric import IntegerField
-from wtforms.validators import InputRequired, Length, ValidationError, Email
+from wtforms.validators import DataRequired, InputRequired, Length, ValidationError, Email
 from sqlalchemy import select
 from database.database import SessionLocal
 from database.models import User_Authentication
 
 
 class RegisterForm(FlaskForm):
-    first_name = StringField(validators=[InputRequired(), Length(max=50)])
+    first_name = StringField(validators=[InputRequired(), Length(max=50),])
     last_name = StringField(validators=[InputRequired(), Length(max=50)])
-    gender = StringField(validators=[InputRequired(), Length(max=50)])
+    gender = SelectField("Gender",choices=[("", "Select gender"), ("Male", "Male"), ("Female", "Female")],validators=[DataRequired()],)
     age = IntegerField(validators=[InputRequired()])
     weight = IntegerField(validators=[InputRequired()])
     height = IntegerField(validators=[InputRequired()])
     email = EmailField(validators=[InputRequired(), Email(), Length(max=100),])
-    password = PasswordField(validators=[InputRequired(), Length(max=200)])
+    password = PasswordField(validators=[InputRequired(), Length(min=10,max=200)])
 
     submit = SubmitField('Sign Up')
 
