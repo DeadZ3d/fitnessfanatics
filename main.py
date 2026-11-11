@@ -1,27 +1,6 @@
-from dotenv import load_dotenv
-from sqlalchemy import select
-
-from classes.questionnare_form import QuestionnaireForm
-from functions.goal_selected import goal_selected
-from functions.login_form_validation import login_form_validation
-from functions.register_form_validation import register_form_validation
-load_dotenv()
-import click
-from flask import Flask, render_template, request, redirect, url_for, session, flash
-from flask_login import login_user, LoginManager, login_required, logout_user, current_user
-from database.models import User, Goal
-from functions.workoutgenerator import generate_workout, MUSCLE_GROUPS, EQUIPMENT, GOALS, EXPERIENCE, SESSION_LENGTHS
-from functions.food_cache import prefetch_all
-from functions.meal_plan_service import get_week_plan, regenerate_week_plan
-from functions.meal_planner import ProfileIncomplete
 from functions.questionnaire_goals import planner_goals
-from functions.upgrade_meal_tables import upgrade_meal_tables
-from functions.usda_api import UsdaApiError, fdc_url, search_foods
-from classes.login_form import LoginForm
-from classes.register_form import RegisterForm
-from database_extension import bcrypt
-from database.database import SessionLocal, Base, engine
-from database_config import Config
+from functions.workoutgenerator import GOALS, EXPERIENCE, EQUIPMENT, SESSION_LENGTHS
+from imports import *
 app: Flask = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 
 app.config.from_object(Config)
@@ -78,7 +57,7 @@ def login():
             login_user(user)
 
             flash('You are now logged in!', 'success')
-            return redirect(url_for('setup_questionnaire'))
+            return redirect(url_for('home'))
 
         flash('Invalid username or password.', 'error')
 
@@ -121,21 +100,43 @@ def profile():
 @app.route('/goal_selection')
 @login_required
 def goal_selection():
+
+    user_id = int(current_user.get_id())
+
     with SessionLocal() as session:
 
-        user_id = int(current_user.get_id())
-        goal = session.scalars(
-            select(Goal).where(
-            Goal.user_id == current_user.get_id())
+        program = session.scalar(
+            select(TrainingProgram).where(
+                TrainingProgram.user_id == user_id
+            )
         )
 
-        print('Logged user', user_id)
-        print('Goal found:', goal)
-
-        if not goal:
+        if not program or program.goal_id is None:
             return redirect(url_for('setup_questionnaire'))
 
-        return render_template('base/home.html', goal=goal)
+        program_id = program.program_id
+        experience = program.experience
+        frequency = program.frequency
+
+        goal = session.get(Goal, program.goal_id)
+
+        existing_workout_plan = session.scalar(
+            select(WorkoutPlan.workout_plan_id).where(
+                WorkoutPlan.program_id == program_id
+            ).limit(1)
+        )
+
+        needs_workout_plans = existing_workout_plan is None
+
+    if needs_workout_plans:
+
+        generate_workout_plan(
+            program_id=program_id,
+            experience=experience,
+            frequency=int(frequency)
+        )
+
+    return render_template('base/home.html', goal=goal)
 @app.route('/about')
 def about():
     return render_template('base/about.html')
@@ -146,13 +147,45 @@ def home():
 
 
 @app.route('/workouts')
+@login_required
 def workouts():
-    goals = get_goals()
-    group = request.args.get('Workouts')
-    workout = None
-    if group:
-        workout = generate_workout(group, goals['equipment'], goals['goal'], goals['experience'], goals['minutes'])
-    return render_template('profile/workouts.html', groups=MUSCLE_GROUPS, group=group, workout=workout, goals=goals)
+    user_id = int(current_user.get_id())
+
+    selected_week = request.args.get('week', default=1, type=int)
+    selected_day = request.args.get('day', default=0, type=int)
+
+    if selected_week < 1 or selected_week > 12:
+        selected_week = 1
+
+    with SessionLocal() as session:
+        program = session.scalar(
+            select(TrainingProgram)
+            .where(TrainingProgram.user_id == user_id)
+            .order_by(TrainingProgram.program_id.desc())
+        )
+
+        if program is None:
+            return redirect(url_for('setup_questionnaire'))
+
+        workout_plans = session.scalars(
+            select(WorkoutPlan)
+            .options(
+                selectinload(WorkoutPlan.exercises)
+                .selectinload(WorkoutPlanExercises.exercise),
+                selectinload(WorkoutPlan.exercises)
+                .selectinload(WorkoutPlanExercises.workout_progression)
+            )
+            .where(WorkoutPlan.program_id == program.program_id)
+        ).all()
+
+        if workout_plans:
+            selected_day = max(0, min(selected_day, len(workout_plans) - 1))
+            selected_workout = workout_plans[selected_day]
+        else:
+            selected_workout = None
+
+    return render_template(
+        'profile/workouts.html', workout_plans=workout_plans, selected_workout=selected_workout, selected_day=selected_day, selected_week=selected_week)
 
 @app.route('/calorie_calculator')
 def calorie_calculator():
@@ -207,35 +240,47 @@ def food_search():
 @app.route('/setup_questionnaire', methods=['GET', 'POST'])
 @login_required
 def setup_questionnaire():
-    with SessionLocal() as session:
-
-        existing_goal = session.scalar(
-            select(Goal).where(
-                Goal.user_id == int(current_user.get_id())
-            )
-        )
-
-    # Go to home page if the user already has a goal
-    if existing_goal is not None:
-        # Use the saved goal for the workout and meal pages, unless
-        # Profile & Goals has already set them in this session
-        remember_goals(existing_goal.goal_type, keep_existing=True)
-        return redirect(url_for('home'))
-
 
     form = QuestionnaireForm()
 
     if form.validate_on_submit():
 
-        selected_goal = form.goal.data
         user_id = int(current_user.get_id())
 
-        goal_selected(user_id, selected_goal)
-        remember_goals(selected_goal, form.experience.data, form.duration.data)
+        with SessionLocal() as session:
+            existing_program = session.scalar(
+                select(TrainingProgram).where(
+                    TrainingProgram.user_id == user_id
+                )
+            )
+
+            if existing_program:
+                return redirect(url_for('home'))
+
+        goal_id = goal_selected(
+            user_id,
+            form.goal.data
+        )
+
+        program_id = make_training_program(
+            user_id=user_id,
+            goal_id=goal_id,
+            experience=form.experience.data,
+            frequency=form.frequency.data,
+            duration=form.duration.data,
+            time_of_day=form.time_of_day.data,
+            food_preferences=form.food_preferences.data
+        )
+
+        generate_workout_plan(
+            program_id = program_id,
+            experience = form.experience.data,
+            frequency = int(form.frequency.data)
+        )
 
         return redirect(url_for('home'))
 
-    return render_template('account_setup/setup_questionnaire.html', form=form)
+    return render_template('account_setup/setup_questionnaire.html',form=form)
 
 # Creates the database tables
 @app.cli.command("init-db")

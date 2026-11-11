@@ -14,7 +14,7 @@ def get_exercises_experience(experience):
     allowed_exercises = user_experience.get(experience)
 
     if allowed_exercises is None:
-        raise ValueError(f"Invalid experience level: {experience}")
+        raise ValueError(f'Invalid experience level: {experience}')
 
     with SessionLocal() as session:
 

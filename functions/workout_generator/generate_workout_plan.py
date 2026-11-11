@@ -118,7 +118,7 @@ def generate_workout_plan(program_id, experience, frequency):
         plan_id = create_workout_plan(
             program_id=program_id,
             plan_name=plan_name,
-            plan_description=f"{plan_name} workout"
+            plan_description=f'{plan_name} workout'
         )
 
         requirements = workout_requirements.get(plan_name, {})

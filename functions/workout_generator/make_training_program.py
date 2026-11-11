@@ -18,8 +18,8 @@ def make_training_program(
         today = date.today()
 
         training_program = TrainingProgram(
-            program_name="Personalized Training Program",
-            program_description="A personalized 12-week training program.",
+            program_name='Personalized Training Program',
+            program_description='A personalized 12-week training program.',
             start_date=today,
             end_date=today + timedelta(days=90),
             user_id=user_id,

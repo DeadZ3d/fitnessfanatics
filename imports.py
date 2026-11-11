@@ -14,7 +14,6 @@ import click
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_login import login_user, LoginManager, login_required, logout_user, current_user
 from database.models import User, Goal
-from functions.workoutgenerator import generate_workout, MUSCLE_GROUPS, EQUIPMENT, GOALS, EXPERIENCE, SESSION_LENGTHS
 from classes.login_form import LoginForm
 from classes.register_form import RegisterForm
 from database_extension import bcrypt
@@ -26,3 +25,8 @@ from sqlalchemy.orm import selectinload
 from functions.workout_generator.generate_workout_plan import generate_workout_plan
 from database.models import WorkoutPlanExercises
 from functions.workout_generator.get_exercises_experience import get_exercises_experience
+from functions.food_cache import prefetch_all
+from functions.meal_plan_service import get_week_plan, regenerate_week_plan
+from functions.meal_planner import ProfileIncomplete
+from functions.upgrade_meal_tables import upgrade_meal_tables
+from functions.usda_api import UsdaApiError, fdc_url, search_foods

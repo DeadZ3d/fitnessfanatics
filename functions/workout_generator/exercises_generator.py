@@ -9,7 +9,7 @@ def exercises_generator(
     exercise_num=6
 ):
 
-    # Get exercises matching the user's experience
+    # Get exercises based on the experience
     exercises = get_exercises_experience(experience)
 
     # Filter exercises by muscle groups
@@ -26,8 +26,8 @@ def exercises_generator(
 
     if total_required > exercise_num:
         raise ValueError(
-            f"Required exercise count ({total_required}) "
-            f"exceeds workout limit ({exercise_num})."
+            f'Required exercise count ({total_required}) '
+            f'exceeds workout limit ({exercise_num}).'
         )
 
     selected_exercises = []
@@ -35,7 +35,7 @@ def exercises_generator(
     # Keep track of selected exercise names and equipment
     selected_combinations = set()
 
-    # Select required exercise types first
+    # Prioritizes the required exercises
     for exercise_type, required_count in requirements.items():
 
         matching_exercises = [
@@ -50,9 +50,9 @@ def exercises_generator(
         if len(matching_exercises) < required_count:
             raise ValueError(
                 f"Not enough '{exercise_type}' exercises available "
-                f"for {muscle_groups}. "
-                f"Found {len(matching_exercises)}, "
-                f"needed {required_count}."
+                f'for {muscle_groups}. '
+                f'Found {len(matching_exercises)}, '
+                f'needed {required_count}.'
             )
 
         selected = random.sample(matching_exercises, required_count)
@@ -65,7 +65,7 @@ def exercises_generator(
                 (exercise.equipment or '').lower()
             ))
 
-    # Find remaining exercises with different name/equipment combinations
+    # Find remaining exercises (different from the required ones)
     remaining_exercises = [
         exercise for exercise in filtered_exercises
         if (
@@ -78,9 +78,9 @@ def exercises_generator(
 
     if len(remaining_exercises) < remaining_count:
         raise ValueError(
-            f"Not enough unique exercises available for {muscle_groups}. "
-            f"Found {len(selected_exercises) + len(remaining_exercises)}, "
-            f"needed {exercise_num}."
+            f'Not enough unique exercises available for {muscle_groups}. '
+            f'Found {len(selected_exercises) + len(remaining_exercises)}, '
+            f'needed {exercise_num}.'
         )
 
     # Randomly fill the remaining workout slots
@@ -90,8 +90,5 @@ def exercises_generator(
     )
 
     selected_exercises.extend(additional_exercises)
-
-    # Shuffle exercise order
-    random.shuffle(selected_exercises)
 
     return selected_exercises
