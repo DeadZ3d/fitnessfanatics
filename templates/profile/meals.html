@@ -4,5 +4,99 @@
 {% block title %}Meal Plans{% endblock %}
 
 {% block content %}
-    <h1>This is my current meal plane</h1>
+    <h1>My Weekly Meal Plan</h1>
+
+    {% include 'profile/_meal_messages.html' %}
+
+    {% if profile_error %}
+        <p class="notice notice-error">{{ profile_error }}</p>
+    {% else %}
+        <div class="plan-summary">
+            <div class="stat">
+                <span class="stat-label">Daily target</span>
+                <span class="stat-value">{{ plan.calories.target }} kcal</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Protein</span>
+                <span class="stat-value">{{ plan.macros.protein }} g</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Carbs</span>
+                <span class="stat-value">{{ plan.macros.carbs }} g</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Fat</span>
+                <span class="stat-value">{{ plan.macros.fat }} g</span>
+            </div>
+        </div>
+
+        <p class="muted">
+            Goal: <b>{{ plan.goal }}</b> &middot; Experience: <b>{{ plan.experience }}</b>
+            &middot; Estimated maintenance: {{ plan.calories.maintenance }} kcal.
+            <a href="{{ url_for('profile') }}">Change goals</a>
+        </p>
+
+        <form method="POST" action="{{ url_for('regenerate_meals') }}">
+            <button type="submit">Give me a different plan</button>
+        </form>
+
+        {% if plan.uses_estimates %}
+            <p class="notice notice-warning">
+                Some foods couldn't be looked up on USDA FoodData Central yet. Foods marked
+                <span class="badge">est.</span> use approximate values. Use "Give me a different plan"
+                to try again later.
+            </p>
+        {% endif %}
+
+        {% for day in plan.days %}
+            <details class="day" {% if day.date == plan.today %}open{% endif %}>
+                <summary>
+                    <b>{{ day.name }}</b> {{ day.date.strftime('%b %d') }}
+                    {% if day.date == plan.today %}<span class="badge badge-today">Today</span>{% endif %}
+                    <span class="muted">&middot; {{ day.totals.calories|round|int }} kcal
+                        &middot; P {{ day.totals.protein|round|int }}g
+                        &middot; C {{ day.totals.carbs|round|int }}g
+                        &middot; F {{ day.totals.fat|round|int }}g</span>
+                </summary>
+
+                {% for meal in day.meals %}
+                    <h3>{{ meal.name }} <span class="muted">({{ meal.totals.calories|round|int }} kcal)</span></h3>
+                    <table class="meal-table">
+                        <tr>
+                            <th>Food</th>
+                            <th>Amount</th>
+                            <th>Calories</th>
+                            <th>Protein</th>
+                            <th>Carbs</th>
+                            <th>Fat</th>
+                        </tr>
+                        {% for item in meal.foods %}
+                            <tr>
+                                <td>
+                                    {% if item.fdc_id %}
+                                        <a href="{{ fdc_url(item.fdc_id) }}" target="_blank" rel="noopener"
+                                           title="{{ item.description }}">{{ item.label }}</a>
+                                    {% else %}
+                                        {{ item.label }} <span class="badge">est.</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.grams }} g</td>
+                                <td>{{ item.calories }}</td>
+                                <td>{{ item.protein }} g</td>
+                                <td>{{ item.carbs }} g</td>
+                                <td>{{ item.fat }} g</td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+                {% endfor %}
+            </details>
+        {% endfor %}
+
+        <p class="disclaimer">
+            Amounts are cooked weights unless noted. This plan is a general recommendation, not
+            medical or dietary advice. Talk to a doctor or registered dietitian before making
+            major changes to your diet.
+            Nutrition data: <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a>.
+        </p>
+    {% endif %}
 {% endblock %}

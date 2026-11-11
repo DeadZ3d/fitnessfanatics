@@ -12,6 +12,8 @@
              {% if current_user.is_authenticated %}
                 <li><a href="{{ url_for('home') }}">Home</a></li>
                 <li><a href="{{ url_for('workouts') }}">Workouts</a></li>
+                <li><a href="{{ url_for('meals') }}">Meal Plan</a></li>
+                <li><a href="{{ url_for('food_search') }}">Food Search</a></li>
                 <li><a href="{{ url_for('profile') }}">Profile & Goals</a></li>
                 <li><a href="{{ url_for('calorie_calculator') }}">Calories Calculator</a></li>
                 <li><a href="{{ url_for('logout') }}">Log Out</a></li>
