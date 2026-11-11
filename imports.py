@@ -13,7 +13,7 @@ load_dotenv()
 import click
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_login import login_user, LoginManager, login_required, logout_user, current_user
-from database.models import User, Goal
+from database.models import User, Goal, User_Authentication
 from classes.login_form import LoginForm
 from classes.register_form import RegisterForm
 from database_extension import bcrypt
@@ -30,3 +30,7 @@ from functions.meal_plan_service import get_week_plan, regenerate_week_plan
 from functions.meal_planner import ProfileIncomplete
 from functions.upgrade_meal_tables import upgrade_meal_tables
 from functions.usda_api import UsdaApiError, fdc_url, search_foods
+from classes.training_program_setup import create_training_setup
+from classes.goal_selection_setup import get_goal_selection_data
+from classes.profile_page_setup import get_profile_page_data
+from classes.workouts_page_setup import get_workouts_page_data

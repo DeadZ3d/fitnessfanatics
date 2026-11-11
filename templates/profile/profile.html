@@ -1,45 +1,94 @@
-{% extends 'base/base.html' %}
-
-{% block title %}Profile & Goals{% endblock %}
+{% extends "base/base.html" %}
 
 {% block content %}
-    <h1>My Profile and Goals</h1>
-    <p>Answer a few questions so we can build your workouts.</p>
-    <form method="POST" action="{{ url_for('profile') }}">
-        <div class="form-group">
-            <label for="goal">What is your goal?</label>
-            <select name="goal" id="goal">
-                {% for option in goal_options %}
-                    <option value="{{ option }}" {% if option == goals.goal %}selected{% endif %}>{{ option }}</option>
-                {% endfor %}
-            </select>
+
+<div class="profile-container">
+
+<h1>My Profile</h1>
+<p class="profile-subtitle">View your personal and training information.</p>
+
+<div class="profile-layout">
+
+    <!-- Training Information - Left -->
+    <section class="profile-section">
+        <h2>Training Information</h2>
+
+        <div class="training-details">
+
+            <div class="profile-item">
+                <span class="profile-label">Current Goal</span>
+                <span class="profile-value">
+                    {{ goal.goal_type if goal else 'No active goal' }}
+                </span>
+            </div>
+
+            <div class="profile-item">
+                <span class="profile-label">Experience Level</span>
+                <span class="profile-value">
+                    {{ experience if experience else 'Not available' }}
+                </span>
+            </div>
+
+            <div class="profile-item">
+                <span class="profile-label">Current Workout Plans</span>
+
+                <div class="profile-value">
+                    {% if workout_plans %}
+                        {% for plan in workout_plans %}
+                            <p>{{ plan.workout_plan_name }}</p>
+                        {% endfor %}
+                    {% else %}
+                        <p>No workout plans available</p>
+                    {% endif %}
+                </div>
+            </div>
+
         </div>
-        <div class="form-group">
-            <label for="experience">Experience level:</label>
-            <select name="experience" id="experience">
-                {% for option in experience_options %}
-                    <option value="{{ option }}" {% if option == goals.experience %}selected{% endif %}>{{ option }}</option>
-                {% endfor %}
-            </select>
+    </section>
+
+    <!-- Personal Information - Right -->
+    <section class="profile-section">
+        <h2>Personal Information</h2>
+
+        <div class="profile-details">
+
+            <div class="profile-item">
+                <span class="profile-label">First Name</span>
+                <span class="profile-value">{{ user.first_name }}</span>
+            </div>
+
+            <div class="profile-item">
+                <span class="profile-label">Last Name</span>
+                <span class="profile-value">{{ user.last_name }}</span>
+            </div>
+
+            <div class="profile-item">
+                <span class="profile-label">Age</span>
+                <span class="profile-value">{{ user.age }} years</span>
+            </div>
+
+            <div class="profile-item">
+                <span class="profile-label">Weight</span>
+                <span class="profile-value">{{ user.weight }} kg</span>
+            </div>
+
+            <div class="profile-item">
+                <span class="profile-label">Height</span>
+                <span class="profile-value">{{ user.height }} cm</span>
+            </div>
+
+            <div class="profile-item">
+                <span class="profile-label">Email Address</span>
+                <span class="profile-value">{{ email }}</span>
+            </div>
+
         </div>
-        <div class="form-group">
-            <label for="equipment">What equipment do you have?</label>
-            <select name="equipment" id="equipment">
-                {% for option in equipment_options %}
-                    <option value="{{ option }}" {% if option == goals.equipment %}selected{% endif %}>{{ option }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="minutes">How long do you want to work out?</label>
-            <select name="minutes" id="minutes">
-                {% for option in minute_options %}
-                    <option value="{{ option }}" {% if option == goals.minutes %}selected{% endif %}>{{ option }} minutes</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="form-group">
-            <button type="submit">Save</button>
-        </div>
-    </form>
+    </section>
+
+</div>
+
+<div class="profile-actions">
+    <a href="{{ url_for('home') }}" class="back-button">Back to Home</a>
+</div>
+</div>
 {% endblock %}
