@@ -17,4 +17,10 @@ def goal_selected(user_id, selected_goal):
         )
 
         session.add(new_goal)
+        session.flush()
+
+        goal_id = new_goal.goal_id
+
         session.commit()
+
+        return goal_id

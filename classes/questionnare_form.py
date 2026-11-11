@@ -18,9 +18,9 @@ class QuestionnaireForm(FlaskForm):
     experience = RadioField(
         'Experience',
          choices=[
-             ('beginner', 'Beginner'),
-             ('intermediate', 'Intermediate'),
-             ('advanced', 'Advanced')
+             ('Beginner', 'Beginner'),
+             ('Intermediate', 'Intermediate'),
+             ('Advanced', 'Advanced')
          ],
             validators=[DataRequired()])
 

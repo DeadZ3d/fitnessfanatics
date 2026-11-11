@@ -4,112 +4,148 @@
 
 {% block content %}
 
-    <form method="POST">
+<form method="POST">
     {{ form.hidden_tag() }}
 
-        <div class="questionnaire">
-            <h1>What's your main goal?</h1>
-            <h4>Your workouts and meals are build around this. You can change
-                it any time.</h4>
-        {% for value, label in form.goal.choices %}
-                <input class="questionnaire-option"
+    <!-- Main Goal -->
+    <div class="questionnaire">
+        <h1>What's your main goal?</h1>
+        <h4>Your workouts and meals are built around this. You can change it any time.</h4>
+
+        <div class="questionnaire-options">
+            {% for value, label in form.goal.choices %}
+                <div class="option-container">
+                    <input
+                        class="questionnaire-option"
                         type="radio"
                         id="goal_{{ loop.index }}"
                         name="{{ form.goal.name }}"
-                        value="{{ value }}">
-            <label for="goal_{{ loop.index }}">
-                {{ label }}
-            </label>
-        {% endfor %}
+                        value="{{ value }}"
+                        {% if form.goal.data == value %}checked{% endif %}
+                    >
+                    <label for="goal_{{ loop.index }}">{{ label }}</label>
+                </div>
+            {% endfor %}
         </div>
+    </div>
 
 
-        <div class="questionnaire">
-            <h1>How much have you exercises before?</h1>
-            <h4>No wrong answers. This just sets a comfortable
-                starting point.</h4>
-        {% for value, label in form.experience.choices %}
-                <input class="questionnaire-option"
+    <!-- Experience -->
+    <div class="questionnaire">
+        <h1>How much have you exercised before?</h1>
+        <h4>No wrong answers. This just sets a comfortable starting point.</h4>
+
+        <div class="questionnaire-options">
+            {% for value, label in form.experience.choices %}
+                <div class="option-container">
+                    <input
+                        class="questionnaire-option"
                         type="radio"
                         id="experience_{{ loop.index }}"
                         name="{{ form.experience.name }}"
-                        value="{{ value }}">
-                <label for="experience_{{ loop.index }}">
-                {{ label }}
-            </label>
-        {% endfor %}
+                        value="{{ value }}"
+                        {% if form.experience.data == value %}checked{% endif %}
+                    >
+                    <label for="experience_{{ loop.index }}">{{ label }}</label>
+                </div>
+            {% endfor %}
         </div>
+    </div>
 
 
-        <div class="questionnaire">
-            <h1>When can you work out?</h1>
-        {% for value, label in form.frequency.choices %}
-                <input class="questionnaire-option"
+    <!-- Workout Frequency -->
+    <div class="questionnaire">
+        <h1>When can you work out?</h1>
+
+        <div class="questionnaire-options">
+            {% for value, label in form.frequency.choices %}
+                <div class="option-container">
+                    <input
+                        class="questionnaire-option"
                         type="radio"
                         id="frequency_{{ loop.index }}"
                         name="{{ form.frequency.name }}"
-                        value="{{ value }}">
-            <label for="frequency_{{ loop.index }}">
-                {{ label }}
-            </label>
-        {% endfor %}
+                        value="{{ value }}"
+                        {% if form.frequency.data == value %}checked{% endif %}
+                    >
+                    <label for="frequency_{{ loop.index }}">{{ label }}</label>
+                </div>
+            {% endfor %}
         </div>
+    </div>
 
 
-        <div class="questionnaire">
-            <h3>How long per session</h3>
-        {% for value, label in form.duration.choices %}
-                <input class="questionnaire-option"
+    <!-- Session Duration -->
+    <div class="questionnaire">
+        <h3>How long per session?</h3>
+
+        <div class="questionnaire-options">
+            {% for value, label in form.duration.choices %}
+                <div class="option-container">
+                    <input
+                        class="questionnaire-option"
                         type="radio"
                         id="duration_{{ loop.index }}"
                         name="{{ form.duration.name }}"
-                        value="{{ value }}">
-            <label for="duration_{{ loop.index }}">
-                {{ label }}
-            </label>
-        {% endfor %}
+                        value="{{ value }}"
+                        {% if form.duration.data == value %}checked{% endif %}
+                    >
+                    <label for="duration_{{ loop.index }}">{{ label }}</label>
+                </div>
+            {% endfor %}
         </div>
+    </div>
 
-        <div class="questionnaire">
-            <h3>Best Time of day</h3>
-        {% for value, label in form.time_of_day.choices %}
-                <input class="questionnaire-option"
+
+    <!-- Time of Day -->
+    <div class="questionnaire">
+        <h3>Best time of day?</h3>
+
+        <div class="questionnaire-options">
+            {% for value, label in form.time_of_day.choices %}
+                <div class="option-container">
+                    <input
+                        class="questionnaire-option"
                         type="radio"
                         id="time_of_day_{{ loop.index }}"
                         name="{{ form.time_of_day.name }}"
-                        value="{{ value }}">
-            <label for="time_of_day_{{ loop.index }}">
-                {{ label }}
-            </label>
-        {% endfor %}
+                        value="{{ value }}"
+                        {% if form.time_of_day.data == value %}checked{% endif %}
+                    >
+                    <label for="time_of_day_{{ loop.index }}">{{ label }}</label>
+                </div>
+            {% endfor %}
         </div>
+    </div>
 
-        <div class="questionnaire">
-            <h3>Food Preferences</h3>
-        {% for value, label in form.food_preferences.choices %}
-                <input class="questionnaire-option"
+
+    <!-- Food Preferences -->
+    <div class="questionnaire">
+        <h3>Food preferences?</h3>
+
+        <div class="questionnaire-options">
+            {% for value, label in form.food_preferences.choices %}
+                <div class="option-container">
+                    <input
+                        class="questionnaire-option"
                         type="radio"
                         id="food_preferences_{{ loop.index }}"
                         name="{{ form.food_preferences.name }}"
-                        value="{{ value }}">
-            <label for="food_preferences_{{ loop.index }}">
-                {{ label }}
-            </label>
-        {% endfor %}
+                        value="{{ value }}"
+                        {% if form.food_preferences.data == value %}checked{% endif %}
+                    >
+                    <label for="food_preferences_{{ loop.index }}">{{ label }}</label>
+                </div>
+            {% endfor %}
         </div>
+    </div>
 
-        <div class="form-group">
+
+    <!-- Submit Button -->
+    <div class="form-group">
         {{ form.submit(class="submit-button") }}
-        </div>
+    </div>
 
-
-    </form>
+</form>
 
 {% endblock %}
-
-<script>
-const btn = document.getElementsByClassName('setup-button');
-btn.addEventListener('click', function() {
-  this.classList.toggle('selected');
-});
-</script>

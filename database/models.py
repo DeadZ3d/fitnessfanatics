@@ -82,6 +82,11 @@ class TrainingProgram(Base):
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
     status: Mapped[str] = mapped_column(String(50), default='active', nullable=False)
+    experience: Mapped[str] = mapped_column(String(50), nullable=False)
+    frequency: Mapped[int] = mapped_column(Integer, nullable=False)
+    duration: Mapped[int] = mapped_column(Integer, nullable=False)
+    time_of_day: Mapped[str] = mapped_column(String(15), nullable=False)
+    food_preferences: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
     user_id: Mapped[int] = mapped_column(ForeignKey('users.user_id'), nullable=False)
     goal_id: Mapped[int] = mapped_column(ForeignKey('goal.goal_id'), nullable=False)
@@ -89,7 +94,7 @@ class TrainingProgram(Base):
     user: Mapped[User] = relationship(back_populates='programs')
     goal: Mapped[Goal] = relationship(back_populates='programs')
     cardio_sessions: Mapped[list[CardioSession]] = relationship(back_populates='program')
-    workout_plan: Mapped[WorkoutPlan | None] = relationship(back_populates='program')
+    workout_plan: Mapped[list[WorkoutPlan]] = relationship(back_populates='program')
     meal_plan: Mapped[MealPlan | None] = relationship(back_populates='program')
 
     __table_args__ = (
@@ -106,6 +111,7 @@ class Exercises(Base):
     exercise_description: Mapped[str] = mapped_column(String(250), nullable=False)
     equipment: Mapped[str] = mapped_column(String(50), nullable=False)
     experience: Mapped[str] = mapped_column(String(50), nullable=False)
+    exercise_type: Mapped[str| None] = mapped_column(String(50), nullable=True)
 
     workout_plan_exercises: Mapped[list[WorkoutPlanExercises]] = relationship(back_populates='exercise')
     workout_log_exercises: Mapped[list[WorkoutLogExercises]] = relationship(back_populates='exercise')
@@ -139,7 +145,7 @@ class WorkoutPlan(Base):
     workout_plan_name: Mapped[str] = mapped_column(String(50), nullable=False)
     workout_plan_description: Mapped[str] = mapped_column(String(250), nullable=False)
 
-    program_id: Mapped[int] = mapped_column(ForeignKey('training_program.program_id'), nullable=False, unique=True,)
+    program_id: Mapped[int] = mapped_column(ForeignKey('training_program.program_id'), nullable=False)
 
     program: Mapped[TrainingProgram] = relationship(back_populates='workout_plan')
     exercises: Mapped[list[WorkoutPlanExercises]] = relationship(back_populates='workout_plan')
@@ -153,13 +159,14 @@ class WorkoutPlanExercises(Base):
     exercise_order: Mapped[int] = mapped_column(Integer, nullable=False)
     set_target: Mapped[int] = mapped_column(Integer, nullable=False)
     rep_target: Mapped[int] = mapped_column(Integer, nullable=False)
-    weight_target: Mapped[int] = mapped_column(Integer, nullable=False)
+    weight_target: Mapped[int] = mapped_column(Integer)
 
     exercise_id: Mapped[int] = mapped_column(ForeignKey('exercises.exercise_id'), nullable=False)
     workout_plan_id: Mapped[int] = mapped_column(ForeignKey('workout_plan.workout_plan_id'), nullable=False,)
 
     exercise: Mapped[Exercises] = relationship(back_populates='workout_plan_exercises')
     workout_plan: Mapped[WorkoutPlan] = relationship(back_populates='exercises')
+    workout_progression: Mapped[list['WorkoutProgression']] = relationship(back_populates='workout_plan_exercises')
 
     __table_args__ = (
         UniqueConstraint('workout_plan_id', 'exercise_order'),
@@ -167,6 +174,29 @@ class WorkoutPlanExercises(Base):
         CheckConstraint('set_target > 0'),
         CheckConstraint('rep_target > 0'),
         CheckConstraint('weight_target >= 0')
+    )
+
+class WorkoutProgression(Base):
+    __tablename__ = 'workout_progression'
+
+    progression_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    week_num: Mapped[int] = mapped_column(Integer, nullable=False)
+    set_target: Mapped[int] = mapped_column(Integer, nullable=False)
+    rep_target: Mapped[int] = mapped_column(Integer, nullable=False)
+    weight_target: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    workout_plan_exercises_id: Mapped[int] = mapped_column(
+        ForeignKey('workout_plan_exercises.workout_plan_exercises_id'),
+        nullable=False)
+
+    workout_plan_exercises: Mapped['WorkoutPlanExercises'] = relationship(back_populates='workout_progression')
+
+    __table_args__ = (
+        UniqueConstraint('workout_plan_exercises_id', 'week_num'),
+        CheckConstraint('week_num between 1 and 12'),
+        CheckConstraint('set_target > 0'),
+        CheckConstraint('rep_target > 0'),
+        CheckConstraint('weight_target >= 0'),
     )
 
 # Actual cardio session done
@@ -290,8 +320,8 @@ class MealPlanItems(Base):
     food_item: Mapped[FoodItems] = relationship(back_populates='meal_plan_items')
 
     __table_args__ = (
-        CheckConstraint('quantity > 0'),
-        UniqueConstraint('meal_id', 'food_item_id'),
+        CheckConstraint('quantity > 0', name='quantity_positive'),
+        UniqueConstraint('meal_id', 'food_item_id', name='unique_food_item_id'),
     )
 
 # Meals Taken
@@ -321,6 +351,6 @@ class FoodItemLog(Base):
     food_item: Mapped[FoodItems] = relationship(back_populates='food_logs')
 
     __table_args__ = (
-        CheckConstraint('quantity > 0'),
-        UniqueConstraint('meal_log_id'),
+        CheckConstraint('quantity > 0', name='food_log_positive_quantity'),
+        UniqueConstraint('meal_log_id', name='meal_log_meal_id_uniq'),
     )
