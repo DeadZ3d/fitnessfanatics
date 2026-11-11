@@ -24,7 +24,7 @@
 
         <div class="form-group">
             {{ form.gender.label("Gender:") }}
-            {{ form.gender(id="Gender", placeholder="Gender") }}
+            {{ form.gender(id="Gender") }}
             {% for error in form.gender.errors %}
             <span class="error">{{ error }}</span>
         {% endfor %}
@@ -40,7 +40,7 @@
 
         <div class="form-group">
             {{ form.weight.label("Weight:") }}
-            {{ form.weight(id="Weight", placeholder="Weight") }}
+            {{ form.weight(id="Weight", placeholder="Weight (kg)") }}
             {% for error in form.weight.errors %}
             <span class="error">{{ error }}</span>
         {% endfor %}
@@ -48,7 +48,7 @@
 
         <div class="form-group">
             {{ form.height.label("Height:") }}
-            {{ form.height(id="Height", placeholder="Height") }}
+            {{ form.height(id="Height", placeholder="Height (cm)") }}
             {% for error in form.height.errors %}
             <span class="error">{{ error }}</span>
         {% endfor %}

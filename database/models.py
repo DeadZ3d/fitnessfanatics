@@ -1,7 +1,7 @@
 from __future__ import annotations
-from datetime import date
+from datetime import date, datetime
 from flask_login import UserMixin
-from sqlalchemy import String,Integer,ForeignKey,Float,Date,CheckConstraint,UniqueConstraint
+from sqlalchemy import String,Integer,ForeignKey,Float,Date,DateTime,Boolean,CheckConstraint,UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database.database import Base
 
@@ -254,70 +254,112 @@ class WorkoutLogExercises(Base):
     )
 
 # Meal Plan generated based on the goal.
+# One plan per user per week (Monday to Sunday).
 class MealPlan(Base):
     __tablename__ = 'meal_plan'
 
     meal_plan_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     meal_plan_name: Mapped[str] = mapped_column(String(50), nullable=False)
     meal_plan_description: Mapped[str] = mapped_column(String(250), nullable=False)
+    week_start: Mapped[date] = mapped_column(Date, nullable=False)
+    goal_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    experience: Mapped[str] = mapped_column(String(20), nullable=False)
+    calorie_target: Mapped[int] = mapped_column(Integer, nullable=False)
+    maintenance_calories: Mapped[int] = mapped_column(Integer, nullable=False)
+    protein_target: Mapped[int] = mapped_column(Integer, nullable=False)
+    carbs_target: Mapped[int] = mapped_column(Integer, nullable=False)
+    fat_target: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
 
-    program_id: Mapped[int] = mapped_column(ForeignKey('training_program.program_id'), nullable=False, unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.user_id'), nullable=False, index=True)
+    # Empty for now: training programs are not saved yet, so the meal plan
+    # is tied to the user and the week instead.
+    program_id: Mapped[int | None] = mapped_column(ForeignKey('training_program.program_id'), unique=True)
 
-    program: Mapped[TrainingProgram] = relationship(back_populates='meal_plan')
-    meals: Mapped[list[Meals]] = relationship(back_populates='meal_plan')
+    program: Mapped[TrainingProgram | None] = relationship(back_populates='meal_plan')
+    meals: Mapped[list[Meals]] = relationship(
+        back_populates='meal_plan',
+        cascade='all, delete-orphan',
+        order_by='(Meals.day_index, Meals.meal_number)',
+    )
 
-# List from the API
+    __table_args__ = (
+        UniqueConstraint('user_id', 'week_start'),
+    )
+
+# Foods and their nutrition per 100 g. The values come from USDA FoodData
+# Central, and each food is only fetched once because this table is the cache.
 class FoodItems(Base):
     __tablename__ = 'food_items'
 
     food_item_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    food_item_name: Mapped[str] = mapped_column(String(50), nullable=False)
-    calories_per_serving: Mapped[int | None] = mapped_column(Integer)
-    protein_per_serving: Mapped[int | None] = mapped_column(Integer)
-    carbs_per_serving: Mapped[int | None] = mapped_column(Integer)
-    fats_per_serving: Mapped[int | None] = mapped_column(Integer)
+    food_item_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    calories_per_100g: Mapped[float | None] = mapped_column(Float)
+    protein_per_100g: Mapped[float | None] = mapped_column(Float)
+    carbs_per_100g: Mapped[float | None] = mapped_column(Float)
+    fats_per_100g: Mapped[float | None] = mapped_column(Float)
+    fdc_id: Mapped[int | None] = mapped_column(Integer, index=True)
+    data_type: Mapped[str | None] = mapped_column(String(30))
+    # The key of the food in functions/food_catalog.py
+    catalog_key: Mapped[str | None] = mapped_column(String(50), unique=True)
 
     meal_plan_items: Mapped[list[MealPlanItems]] = relationship(back_populates='food_item')
     food_logs: Mapped[list[FoodItemLog]] = relationship(back_populates='food_item')
 
     __table_args__ = (
-        CheckConstraint('calories_per_serving IS NULL OR calories_per_serving >= 0'),
-        CheckConstraint('protein_per_serving IS NULL OR protein_per_serving >= 0'),
-        CheckConstraint('carbs_per_serving IS NULL OR carbs_per_serving >= 0'),
-        CheckConstraint('fats_per_serving IS NULL OR fats_per_serving >= 0'),
+        CheckConstraint('calories_per_100g IS NULL OR calories_per_100g >= 0'),
+        CheckConstraint('protein_per_100g IS NULL OR protein_per_100g >= 0'),
+        CheckConstraint('carbs_per_100g IS NULL OR carbs_per_100g >= 0'),
+        CheckConstraint('fats_per_100g IS NULL OR fats_per_100g >= 0'),
     )
 
-# Meals from the generated meal plan
+# Meals from the generated meal plan (for example Monday's lunch)
 class Meals(Base):
     __tablename__ = 'meals'
 
     meal_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    day_index: Mapped[int] = mapped_column(Integer, nullable=False)  # 0 = Monday
     meal_number: Mapped[int] = mapped_column(Integer, nullable=False)
     meal_name: Mapped[str] = mapped_column(String(50), nullable=False)
 
     meal_plan_id: Mapped[int] = mapped_column(ForeignKey('meal_plan.meal_plan_id'),nullable=False)
 
     meal_plan: Mapped[MealPlan] = relationship(back_populates='meals')
-    items: Mapped[list[MealPlanItems]] = relationship(back_populates='meal')
+    items: Mapped[list[MealPlanItems]] = relationship(
+        back_populates='meal',
+        cascade='all, delete-orphan',
+        order_by='MealPlanItems.item_order',
+    )
 
     __table_args__ = (
-        UniqueConstraint('meal_plan_id', 'meal_number'),
-        CheckConstraint('meal_number BETWEEN 1 AND 3'),
+        UniqueConstraint('meal_plan_id', 'day_index', 'meal_number'),
+        CheckConstraint('day_index BETWEEN 0 AND 6'),
+        CheckConstraint('meal_number BETWEEN 1 AND 5'),
     )
 
 # Food recommended from the generated meal plan
+# quantity is in grams (serving_unit), and the calories and macros are for that portion.
 class MealPlanItems(Base):
     __tablename__ = 'meal_plan_items'
 
     meal_plan_item_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    item_order: Mapped[int] = mapped_column(Integer, nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
-    serving_unit: Mapped[str] = mapped_column(String(50), nullable=False)
+    serving_unit: Mapped[str] = mapped_column(String(50), nullable=False, default='g')
+    catalog_key: Mapped[str] = mapped_column(String(50), nullable=False)
+    food_label: Mapped[str] = mapped_column(String(100), nullable=False)
+    calories: Mapped[int] = mapped_column(Integer, nullable=False)
+    protein: Mapped[float] = mapped_column(Float, nullable=False)
+    carbs: Mapped[float] = mapped_column(Float, nullable=False)
+    fat: Mapped[float] = mapped_column(Float, nullable=False)
+    is_estimate: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     meal_id: Mapped[int] = mapped_column(ForeignKey('meals.meal_id'), nullable=False)
-    food_item_id: Mapped[int] = mapped_column(ForeignKey('food_items.food_item_id'), nullable=False)
+    # Empty when USDA could not be reached and approximate values were used.
+    food_item_id: Mapped[int | None] = mapped_column(ForeignKey('food_items.food_item_id'))
 
     meal: Mapped[Meals] = relationship(back_populates='items')
-    food_item: Mapped[FoodItems] = relationship(back_populates='meal_plan_items')
+    food_item: Mapped[FoodItems | None] = relationship(back_populates='meal_plan_items')
 
     __table_args__ = (
         CheckConstraint('quantity > 0', name='quantity_positive'),

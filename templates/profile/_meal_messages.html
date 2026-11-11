@@ -1,0 +1,5 @@
+{# Shows only the notices sent by the meal pages (flash categories starting with "meal-"),
+   so unrelated messages from other pages don't show up here. #}
+{% for category, message in get_flashed_messages(with_categories=true, category_filter=['meal-info', 'meal-success', 'meal-error']) %}
+    <p class="notice notice-{{ category|replace('meal-', '') }}" role="alert">{{ message }}</p>
+{% endfor %}
