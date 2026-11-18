@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from database.database import SessionLocal
 from database.models import User, User_Authentication
-from database_extension import bcrypt
+from database_config import bcrypt
 
 
 def login_form_validation(email, password):

@@ -5,7 +5,7 @@
 {% block content %}
     <h1>Login</h1>
 
-<form method="POST" action="{{ url_for('login') }}">
+<form method="POST" action="{{ url_for('authentication.login') }}">
     {{ form.hidden_tag() }}
 
     <div class="form-group">
@@ -29,7 +29,7 @@
    <div class="form-group">
         {{ form.submit(class="submit-button", value="Login") }}
 
-        <a href="{{ url_for('register') }}" class="submit-button">
+        <a href="{{ url_for('authentication.register') }}" class="submit-button">
             Register
         </a>
    </div>

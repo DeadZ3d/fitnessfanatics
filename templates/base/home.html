@@ -5,7 +5,7 @@
 {% block content %}
     {% if current_user.is_authenticated %}
             <h1>Welcome {{ current_user.first_name }} {{ current_user.last_name }}</h1>
-            <p><a href="{{ url_for('workouts') }}">Go to the workout generator</a></p>
+            <p><a href="{{ url_for('workouts.workouts') }}">Go to the workout generator</a></p>
     {% else %}
         <h1>Welcome To Fitness Fanatics</h1>
     {% endif %}

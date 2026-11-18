@@ -10,17 +10,16 @@
         <ul>
             <li><img src="/static/logo.jpg" class="nav-logo" alt="Logo"></li>
              {% if current_user.is_authenticated %}
-                <li><a href="{{ url_for('home') }}">Home</a></li>
-                <li><a href="{{ url_for('workouts') }}">Workouts</a></li>
-                <li><a href="{{ url_for('meals') }}">Meal Plan</a></li>
-                <li><a href="{{ url_for('food_search') }}">Food Search</a></li>
-                <li><a href="{{ url_for('profile') }}">Profile & Goals</a></li>
-                <li><a href="{{ url_for('calorie_calculator') }}">Calories Calculator</a></li>
-                <li><a href="{{ url_for('logout') }}">Log Out</a></li>
+                <li><a href="{{ url_for('home.home') }}">Home</a></li>
+                <li><a href="{{ url_for('workouts.workouts') }}">Workouts</a></li>
+                <li><a href="{{ url_for('meals.meals') }}">Meal Plan</a></li>
+                <li><a href="{{ url_for('meals.food_search') }}">Food Search</a></li>
+                <li><a href="{{ url_for('profile.profile') }}">Profile & Goals</a></li>
+                <li><a href="{{ url_for('authentication.logout') }}">Log Out</a></li>
             {% else %}
-                <li><a href="{{ url_for('about') }}">About Us</a></li>
-                <li><a href="{{ url_for('register') }}">Register</a></li>
-                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="{{ url_for('home.about') }}">About Us</a></li>
+                <li><a href="{{ url_for('authentication.register') }}">Register</a></li>
+                <li><a href="{{ url_for('authentication.login') }}">Login</a></li>
             {% endif %}
         </ul>
     </nav>

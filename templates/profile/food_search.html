@@ -8,7 +8,7 @@
 
     {% include 'profile/_meal_messages.html' %}
 
-    <form method="GET" action="{{ url_for('food_search') }}">
+    <form method="GET" action="{{ url_for('meals.food_search') }}">
         <input type="text" name="q" value="{{ query }}" placeholder="e.g. banana, greek yogurt" aria-label="Food name">
         <button type="submit">Search</button>
     </form>

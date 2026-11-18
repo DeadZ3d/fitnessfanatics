@@ -1,6 +1,6 @@
 # Database configurations
 # Setting the path and SECRET_KEY PATH
-
+from flask_bcrypt import Bcrypt
 import os
 from dotenv import load_dotenv
 load_dotenv()
@@ -28,3 +28,7 @@ class Config:
     # Free at https://fdc.nal.usda.gov/api-key-signup. DEMO_KEY works for
     # trying things out, but it only allows 30 requests an hour.
     USDA_API_KEY = os.environ.get('USDA_API_KEY', 'DEMO_KEY')
+
+
+
+bcrypt = Bcrypt()

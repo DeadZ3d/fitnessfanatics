@@ -33,10 +33,10 @@
         <p class="muted">
             Goal: <b>{{ plan.goal }}</b> &middot; Experience: <b>{{ plan.experience }}</b>
             &middot; Estimated maintenance: {{ plan.calories.maintenance }} kcal.
-            <a href="{{ url_for('profile') }}">Change goals</a>
+            <a href="{{ url_for('profile.profile') }}">Change goals</a>
         </p>
 
-        <form method="POST" action="{{ url_for('regenerate_meals') }}">
+        <form method="POST" action="{{ url_for('meals.regenerate_meals') }}">
             <button type="submit">Give me a different plan</button>
         </form>
 

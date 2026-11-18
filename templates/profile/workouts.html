@@ -9,14 +9,14 @@
     {% if workout_plans %}
 
         <div class='workout-navigation'>
-            <a href='{{ url_for('workouts', day=selected_day - 1, week=selected_week) }}'
+            <a href='{{ url_for('workouts.workouts', day=selected_day - 1, week=selected_week) }}'
                {% if selected_day == 0 %}style='pointer-events: none; opacity: 0.4;'{% endif %}>
                 Previous
             </a>
 
             <span>Day {{ selected_day + 1 }} of {{ workout_plans|length }}</span>
 
-            <a href='{{ url_for('workouts', day=selected_day + 1, week=selected_week) }}'
+            <a href='{{ url_for('workouts.workouts', day=selected_day + 1, week=selected_week) }}'
                {% if selected_day == workout_plans|length - 1 %}style='pointer-events: none; opacity: 0.4;'{% endif %}>
                 Next
             </a>
@@ -26,7 +26,7 @@
 
         <h3>Select Your Training Week</h3>
 
-        <form method='GET' action='{{ url_for('workouts') }}'>
+        <form method='GET' action='{{ url_for('workouts.workouts') }}'>
             <input type='hidden' name='day' value='{{ selected_day }}'>
 
             <label for='week'>Training Week:</label>
