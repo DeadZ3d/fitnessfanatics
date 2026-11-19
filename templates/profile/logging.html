@@ -1,0 +1,19 @@
+{% extends 'base/base.html' %}
+
+
+{% block title %}Logging{% endblock %}
+
+{% block content %}
+<h1>Log Your Workouts and Meals</h1>
+<div class="toggle-wrapper">
+  <label for="myToggle" class="toggle-text">Workouts</label>
+  
+  <label class="switch">
+    <input type="checkbox" role="switch" id="myToggle">
+    <span class="slider"></span>
+  </label>
+  
+  <label for="myToggle" class="toggle-text">Meals</label>
+</div>
+
+{% endblock %}

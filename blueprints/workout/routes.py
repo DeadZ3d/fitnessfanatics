@@ -21,6 +21,6 @@ def workouts():
     )
 
     if page_data is None:
-        return redirect(url_for('setup_questionnaire'))
+        return redirect(url_for('goals.setup_questionnaire'))
 
     return render_template('profile/workouts.html', **page_data)

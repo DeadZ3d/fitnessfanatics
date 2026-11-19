@@ -59,6 +59,6 @@ def setup_questionnaire():
             food_preferences=form.food_preferences.data
         )
 
-        return redirect(url_for('home'))
+        return redirect(url_for('home.home'))
 
     return render_template('account_setup/setup_questionnaire.html', form=form)

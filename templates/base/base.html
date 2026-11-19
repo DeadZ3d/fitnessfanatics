@@ -12,6 +12,7 @@
              {% if current_user.is_authenticated %}
                 <li><a href="{{ url_for('home.home') }}">Home</a></li>
                 <li><a href="{{ url_for('workouts.workouts') }}">Workouts</a></li>
+                <li><a href="{{ url_for('logging.logging') }}">Logging</a></li>
                 <li><a href="{{ url_for('meals.meals') }}">Meal Plan</a></li>
                 <li><a href="{{ url_for('meals.food_search') }}">Food Search</a></li>
                 <li><a href="{{ url_for('profile.profile') }}">Profile & Goals</a></li>

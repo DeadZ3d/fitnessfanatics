@@ -11,6 +11,7 @@ from database_config import Config, bcrypt
 from functions.food_cache import prefetch_all
 from functions.upgrade_meal_tables import upgrade_meal_tables
 from blueprints.authentication.login_manager import login_manager
+from blueprints.logging.routes import logging_bp
 
 app: Flask = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 
@@ -26,8 +27,7 @@ app.register_blueprint(home_bp)
 app.register_blueprint(meals_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(workout_bp)
-
-
+app.register_blueprint(logging_bp)
 
 # Creates the database tables
 @app.cli.command("init-db")
