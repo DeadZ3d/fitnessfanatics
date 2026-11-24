@@ -8,8 +8,8 @@ from blueprints.profile.routes import profile_bp
 from blueprints.workout.routes import workout_bp
 from database.database import Base, engine
 from database_config import Config, bcrypt
-from functions.food_cache import prefetch_all
-from functions.upgrade_meal_tables import upgrade_meal_tables
+from functions.meal_plan_generator.food_cache import prefetch_all
+from functions.meal_plan_generator.upgrade_meal_tables import upgrade_meal_tables
 from blueprints.authentication.login_manager import login_manager
 from blueprints.logging.routes import logging_bp
 

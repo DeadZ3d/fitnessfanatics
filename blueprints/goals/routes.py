@@ -1,8 +1,8 @@
 from flask import Blueprint, render_template, session, redirect, url_for
 from flask_login import login_required, current_user
-from classes.goal_selection_setup import get_goal_selection_data
-from classes.questionnare_form import QuestionnaireForm
-from classes.training_program_setup import create_training_setup
+from blueprints.goals.goal_selection_setup import get_goal_selection_data
+from blueprints.goals.questionnare_form import QuestionnaireForm
+from blueprints.workout.training_program_setup import create_training_setup
 from functions.questionnaire_goals import planner_goals
 
 

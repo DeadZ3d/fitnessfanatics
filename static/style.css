@@ -459,3 +459,347 @@ input:focus + .slider {
 input:checked + .slider:before {
   transform: translateX(26px);
 }
+
+
+
+/* Workout history page */
+.workout-history {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.workout-history h1 {
+    font-size: 2rem;
+    margin-bottom: 25px;
+    color: #222;
+}
+
+/* Workout card */
+.workout-container {
+    margin-bottom: 18px;
+}
+
+.workout-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.2s ease;
+}
+
+.workout-card:hover {
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Clickable workout heading */
+.workout-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.workout-summary::-webkit-details-marker {
+    display: none;
+}
+
+.workout-summary::after {
+    content: "+";
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #555;
+}
+
+.workout-card[open] .workout-summary::after {
+    content: "−";
+}
+
+.workout-info h2 {
+    margin: 0 0 6px;
+    font-size: 1.3rem;
+    color: #222;
+}
+
+.workout-info p {
+    margin: 0;
+    color: #777;
+    font-size: 0.9rem;
+}
+
+/* Completion status */
+.workout-status {
+    background: #e6f7ed;
+    color: #16834a;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+/* Expanded workout content */
+.workout-details {
+    padding: 0 20px 20px;
+    border-top: 1px solid #eeeeee;
+}
+
+/* Individual exercise */
+.exercise-card {
+    background: #f8f9fb;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.exercise-card h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    color: #333;
+}
+
+/* Sets, reps and weight */
+.exercise-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.exercise-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.exercise-stats span {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.exercise-stats strong {
+    font-size: 1rem;
+    color: #222;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .workout-history {
+        padding: 12px;
+        margin: 20px auto;
+    }
+
+    .workout-summary {
+        padding: 15px;
+    }
+
+    .workout-info h2 {
+        font-size: 1.1rem;
+    }
+
+    .workout-details {
+        padding: 0 15px 15px;
+    }
+}
+
+
+/* Main workouts page */
+.workouts-page {
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.workouts-header {
+    margin-bottom: 30px;
+}
+
+.workouts-header h1 {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    color: #222;
+}
+
+.workouts-header p {
+    color: #777;
+    margin: 0;
+}
+
+/* Workout day calendar */
+.workout-calendar {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 28px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.workout-calendar h2 {
+    font-size: 1.2rem;
+    margin: 0 0 18px;
+}
+
+.workout-days {
+    display: grid;
+    grid-template-columns: repeat(3, 200px);
+    gap: 15px;
+}
+
+.workout-day {
+    box-sizing: border-box;
+    width: 200px;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 15px;
+    border: 2px solid #e5e7eb;
+    border-radius: 9px;
+    background: #f8f9fb;
+    color: #333;
+    text-decoration: none;
+    overflow: hidden;
+}
+
+.workout-day:hover {
+    border-color: #3985d6;
+}
+
+.workout-day.active {
+    background: #eaf3ff;
+    border-color: #3985d6;
+    color: #205fa5;
+}
+
+.day-label,
+.section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #777;
+}
+
+.workout-day strong {
+    font-size: 1rem;
+}
+
+.day-selected {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #205fa5;
+}
+
+/* Selected workout */
+.selected-workout {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.selected-workout-header {
+    margin-bottom: 22px;
+}
+
+.selected-workout-header h2 {
+    margin: 6px 0 0;
+    font-size: 1.6rem;
+    color: #222;
+}
+
+/* Training week selector */
+.training-week {
+    background: #f8f9fb;
+    padding: 16px;
+    border-radius: 9px;
+    margin-bottom: 24px;
+}
+
+.training-week form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.training-week label {
+    font-weight: 600;
+}
+
+.training-week select {
+    min-width: 150px;
+    padding: 9px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 0.95rem;
+}
+
+/* Exercise cards */
+.exercise-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.workout-exercise-card {
+    padding: 18px;
+    background: #f8f9fb;
+    border: 1px solid #e9ebef;
+    border-radius: 9px;
+}
+
+.workout-exercise-card h3 {
+    font-size: 1.05rem;
+    margin: 0 0 16px;
+    color: #333;
+}
+
+/* Sets, reps and weight */
+.exercise-targets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.target-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.target-item span {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.target-item strong {
+    font-size: 1rem;
+    color: #222;
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+    .workouts-page {
+        padding: 12px;
+        margin: 20px auto;
+    }
+
+    .selected-workout {
+        padding: 16px;
+    }
+
+    .exercise-list {
+        grid-template-columns: 1fr;
+    }
+
+    .workout-days {
+    grid-template-columns: repeat(3, 200px);
+    gap: 15px;
+    }
+}

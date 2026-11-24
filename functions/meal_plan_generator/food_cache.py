@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from database.database import SessionLocal
 from database.models import FoodItems
-from functions.food_catalog import FOODS
+from functions.meal_plan_generator.food_catalog import FOODS
 from functions.usda_api import UsdaApiError, search_foods
 
 

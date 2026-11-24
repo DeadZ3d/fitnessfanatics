@@ -1,8 +1,8 @@
 from flask import Blueprint, render_template, url_for, redirect, flash, request
 from flask_login import login_required, current_user
 from blueprints.goals.routes import get_goals
-from functions.meal_plan_service import get_week_plan, regenerate_week_plan
-from functions.meal_planner import ProfileIncomplete
+from functions.meal_plan_generator.meal_plan_service import get_week_plan, regenerate_week_plan
+from functions.meal_plan_generator.meal_planner import ProfileIncomplete
 from functions.usda_api import fdc_url, UsdaApiError, search_foods
 
 
@@ -36,7 +36,7 @@ def regenerate_meals():
         flash("Here's a new plan for this week.", 'meal-success')
         if api_error:
             flash(f'{api_error} Foods marked "est." use approximate values.', 'meal-error')
-    return redirect(url_for('meals'))
+    return redirect(url_for('meals.meals'))
 
 
 # Looks up the nutrition of any food on USDA FoodData Central

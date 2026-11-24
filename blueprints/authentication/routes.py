@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash
 from flask_login import login_user, logout_user, login_required
-from classes.login_form import LoginForm
-from classes.register_form import RegisterForm
+from blueprints.authentication.login_form import LoginForm
+from blueprints.authentication.register_form import RegisterForm
 from functions.login_form_validation import login_form_validation
 from functions.register_form_validation import register_form_validation
 

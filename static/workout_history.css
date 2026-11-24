@@ -1,0 +1,141 @@
+.workout-history {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.workout-history h1 {
+    font-size: 2rem;
+    margin-bottom: 25px;
+    color: #222;
+}
+
+/* Workout card */
+.workout-container {
+    margin-bottom: 18px;
+}
+
+.workout-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.2s ease;
+}
+
+.workout-card:hover {
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Clickable workout heading */
+.workout-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.workout-summary::-webkit-details-marker {
+    display: none;
+}
+
+.workout-summary::after {
+    content: "+";
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #555;
+}
+
+.workout-card[open] .workout-summary::after {
+    content: "−";
+}
+
+.workout-info h2 {
+    margin: 0 0 6px;
+    font-size: 1.3rem;
+    color: #222;
+}
+
+.workout-info p {
+    margin: 0;
+    color: #777;
+    font-size: 0.9rem;
+}
+
+/* Completion status */
+.workout-status {
+    background: #e6f7ed;
+    color: #16834a;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+/* Expanded workout content */
+.workout-details {
+    padding: 0 20px 20px;
+    border-top: 1px solid #eeeeee;
+}
+
+/* Individual exercise */
+.exercise-card {
+    background: #f8f9fb;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.exercise-card h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    color: #333;
+}
+
+/* Sets, reps and weight */
+.exercise-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.exercise-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.exercise-stats span {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.exercise-stats strong {
+    font-size: 1rem;
+    color: #222;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .workout-history {
+        padding: 12px;
+        margin: 20px auto;
+    }
+
+    .workout-summary {
+        padding: 15px;
+    }
+
+    .workout-info h2 {
+        font-size: 1.1rem;
+    }
+
+    .workout-details {
+        padding: 0 15px 15px;
+    }
+}

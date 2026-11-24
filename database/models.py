@@ -144,6 +144,7 @@ class WorkoutPlan(Base):
     workout_plan_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     workout_plan_name: Mapped[str] = mapped_column(String(50), nullable=False)
     workout_plan_description: Mapped[str] = mapped_column(String(250), nullable=False)
+    day: Mapped[int] = mapped_column(Integer, nullable=False)
 
     program_id: Mapped[int] = mapped_column(ForeignKey('training_program.program_id'), nullable=False)
 
@@ -151,6 +152,10 @@ class WorkoutPlan(Base):
     exercises: Mapped[list[WorkoutPlanExercises]] = relationship(back_populates='workout_plan')
     workout_logs: Mapped[list[WorkoutLog]] = relationship(back_populates='workout_plan')
 
+    __table_args__ = (
+        UniqueConstraint('program_id', 'day', name='unique_program_day'),
+        CheckConstraint('day > 0', name='unique_day'),
+    )
 # Exercises of the plan generated based on the goal
 class WorkoutPlanExercises(Base):
     __tablename__ = 'workout_plan_exercises'

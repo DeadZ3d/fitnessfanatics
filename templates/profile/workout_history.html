@@ -1,0 +1,78 @@
+
+{% extends 'base/base.html' %}
+
+{% block title %}Workout History{% endblock %}
+
+{% block content %}
+
+    <h1>Workout History</h1>
+
+    {% if history %}
+
+        {% for workout in history %}
+
+            <div class='workout-container'>
+
+                <details class='workout-card'>
+
+                    <summary class='workout-summary'>
+
+                        <h2>{{ workout.workout_plan_name }}</h2>
+
+                        <span class='workout-date'>
+                            Day {{ workout.day }} |
+                            {{ workout.date_taken.strftime('%B %d, %Y') }}
+                        </span>
+
+                        <span class='workout-status'>
+                            {{ workout.status }}
+                        </span>
+
+                    </summary>
+
+                    <div class='workout-details'>
+
+                        {% for exercise in workout.exercises %}
+
+                            <div class='exercise-card'>
+
+                                <h3>{{ exercise.exercise_name }}</h3>
+
+                                <div class='exercise-stats'>
+
+                                    <div>
+                                        <span>Sets</span>
+                                        <strong>{{ exercise.sets }}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Reps</span>
+                                        <strong>{{ exercise.reps }}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Weight</span>
+                                        <strong>{{ exercise.weight }}</strong>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </details>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>You haven't logged any workouts yet.</p>
+
+    {% endif %}
+
+{% endblock %}

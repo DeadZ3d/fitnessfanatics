@@ -1,6 +1,9 @@
+from sqlalchemy import select
+from database.database import SessionLocal
+from database.models import Goal, TrainingProgram
+
 
 def get_log_data(user_id):
-    
     with SessionLocal() as session:
         # Gets the training program
         program = session.scalar(

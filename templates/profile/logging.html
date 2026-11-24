@@ -1,19 +1,133 @@
 {% extends 'base/base.html' %}
 
-
 {% block title %}Logging{% endblock %}
 
 {% block content %}
-<h1>Log Your Workouts and Meals</h1>
-<div class="toggle-wrapper">
-  <label for="myToggle" class="toggle-text">Workouts</label>
-  
-  <label class="switch">
-    <input type="checkbox" role="switch" id="myToggle">
-    <span class="slider"></span>
-  </label>
-  
-  <label for="myToggle" class="toggle-text">Meals</label>
-</div>
 
+    <a href="{{ url_for('logging.workout_history') }}">
+        View Workout History
+    </a>
+
+    <h1>Log Your Workouts and Meals</h1>
+
+    <label for='date'>Date</label>
+
+    <input
+        type='date'
+        id='date'
+        name='date'
+        value="{{ selected_date.isoformat() }}"
+        onchange="window.location.href='?date=' + this.value">
+
+<!-- Toggle between workout and meal logging -->
+    <div class='toggle-wrapper'>
+        <label for="myToggle" class="toggle-text">Workouts</label>
+
+        <label class='switch'>
+            <input type='checkbox' role='switch' id='myToggle'>
+            <span class='slider'></span>
+        </label>
+
+        <label for='myToggle' class='toggle-text'>Meals</label>
+    </div>
+
+    {% if workout %}
+
+        <div class='workout-container'>
+
+            <h2>{{ workout.workout_plan_name }}</h2>
+
+            <p>Day {{ workout.day }}</p>
+            {% if not workout.is_logged and workout.progression_week %}
+                <p>Training Week {{ workout.progression_week }}</p>
+            {% endif %}
+
+
+    {% if workout.is_logged %}
+
+        <p>Workout already logged for this date.</p>
+
+        <form method='POST' action='{{ url_for('logging.logging') }}'>
+
+            <input type='idden' name='log_type' value='edit_workout'>
+
+            <input type='hidden' name='date' value='{{ selected_date.isoformat() }}'>
+
+            <input type='hidden' name='workout_log_id' value='{{ workout.workout_log_id }}'>
+
+            {% for exercise in workout.exercises %}
+
+                <div class='exercise-card'>
+
+                    <h3>{{ exercise.exercise_name }}</h3>
+
+                    <input type='hidden' name='workout_log_exercises_id_{{ loop.index0 }}' value='{{ exercise.workout_log_exercises_id }}'>
+
+                    <label>Sets</label>
+                    <input type='number' name='sets_{{ loop.index0 }}' value='{{ exercise.sets }}' min='1' required>
+
+                    <label>Reps</label>
+                    <input type='number' name='reps_{{ loop.index0 }}' value='{{ exercise.reps }}' min='1' required>
+
+                    <label>Weight</label>
+                    <input type='number' name='weight_{{ loop.index0 }}' value='{{ exercise.weight }}' min='0' required>
+
+                </div>
+
+            {% endfor %}
+
+            <input type='hidden' name='exercise_count' value='{{ workout.exercises|length }}'>
+
+            <button type='submit'>Update Workout</button>
+
+        </form>
+
+
+    {% else %}
+
+        <p>Planned workout</p>
+
+        <form method='POST' action='{{ url_for('logging.logging') }}'>
+        <input type='hidden' name='log_type' value='workout'>
+
+        <input type='hidden' name='date' value='{{ selected_date.isoformat() }}'>
+
+        <input type='hidden' name='workout_plan_id' value='{{ workout.workout_plan_id }}'>
+
+        <input type='hidden' name='exercise_count' value='{{ workout.exercises|length }}'>
+
+            {% for exercise in workout.exercises %}
+
+                <div class='exercise-card'>
+
+                    <h3>{{ exercise.exercise_name }}</h3>
+
+                    <input type='hidden' name='workout_plan_exercises_id_{{ loop.index0 }}' value='{{ exercise.workout_plan_exercises_id }}'>
+
+                    <label>Sets</label>
+                    <input type='number' name='sets_{{ loop.index0 }}' value='{{ exercise.sets }}' min='1' required>
+
+                    <label>Reps</label>
+                    <input type='number' name='reps_{{ loop.index0 }}' value='{{ exercise.reps }}' min='1' required>
+
+                    <label>Weight</label>
+                    <input type='number' name='weight_{{ loop.index0 }}' value='{{ exercise.weight }}' min='0' required>
+
+                </div>
+
+            {% endfor %}
+
+            <button type='submit'>Save Workout</button>
+
+            </form>
+
+    {% endif %}
+
+    </div>
+
+    {% else %}
+
+        <p>No workout plan found. Please create a training program first.</p>
+
+    {% endif %}
 {% endblock %}

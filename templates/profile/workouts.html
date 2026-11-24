@@ -1,88 +1,167 @@
 {% extends 'base/base.html' %}
 
 {% block title %}Workouts{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='workout.css') }}">
+{% endblock %}
 
 {% block content %}
 
-    <h1>My Workout Plans</h1>
+<div class="workouts-page">
+
+    <div class="workouts-header">
+        <h1>My Workout Plans</h1>
+        <p>Your training schedule and exercise targets</p>
+    </div>
 
     {% if workout_plans %}
 
-        <div class='workout-navigation'>
-            <a href='{{ url_for('workouts.workouts', day=selected_day - 1, week=selected_week) }}'
-               {% if selected_day == 0 %}style='pointer-events: none; opacity: 0.4;'{% endif %}>
-                Previous
-            </a>
+        <!-- Workout day calendar -->
+        <section class="workout-calendar">
 
-            <span>Day {{ selected_day + 1 }} of {{ workout_plans|length }}</span>
+            <h2>Your Workout Week</h2>
 
-            <a href='{{ url_for('workouts.workouts', day=selected_day + 1, week=selected_week) }}'
-               {% if selected_day == workout_plans|length - 1 %}style='pointer-events: none; opacity: 0.4;'{% endif %}>
-                Next
-            </a>
-        </div>
+            <div class="workout-days">
 
-        <h2>{{ selected_workout.workout_plan_name }}</h2>
+                {% for plan in workout_plans %}
 
-        <h3>Select Your Training Week</h3>
+                    <a class="workout-day
+                        {% if loop.index0 == selected_day %}active{% endif %}"
+                       href="{{ url_for(
+                           'workouts.workouts',
+                           day=loop.index0,
+                           week=selected_week
+                       ) }}">
 
-        <form method='GET' action='{{ url_for('workouts.workouts') }}'>
-            <input type='hidden' name='day' value='{{ selected_day }}'>
+                        <span class="day-label">DAY {{ loop.index }}</span>
 
-            <label for='week'>Training Week:</label>
+                        <strong>{{ plan.workout_plan_name }}</strong>
 
-            <select name='week' id='week' onchange='this.form.submit()'>
-                {% for week in range(1, 13) %}
-                    <option value='{{ week }}'
-                        {% if week == selected_week %}selected{% endif %}>
-                        Week {{ week }}
-                    </option>
+                        <span class="day-selected">
+    {% if loop.index0 == selected_day %}
+        Selected
+    {% endif %}
+</span>
+
+                    </a>
+
                 {% endfor %}
-            </select>
 
-            <noscript>
-                <button type='submit'>View Week</button>
-            </noscript>
-        </form>
+            </div>
 
-        {% for plan_exercise in selected_workout.exercises %}
+        </section>
 
-            <h3>{{ plan_exercise.exercise.exercise_name }}</h3>
+        <!-- Selected workout -->
+        <section class="selected-workout">
 
-            {% set week_progression = plan_exercise.workout_progression
-                | selectattr('week_num', 'equalto', selected_week)
-                | first %}
+            <div class="selected-workout-header">
+                <div>
+                    <span class="section-label">
+                        DAY {{ selected_day + 1 }}
+                    </span>
 
-            {% if week_progression %}
+                    <h2>{{ selected_workout.workout_plan_name }}</h2>
+                </div>
+            </div>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Sets</th>
-                            <th>Reps</th>
-                            <th>Weight</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>{{ week_progression.set_target }}</td>
-                            <td>{{ week_progression.rep_target }}</td>
-                            <td>{{ week_progression.weight_target }} lbs</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Training week selector -->
+            <div class="training-week">
 
-            {% else %}
-                <p>No progression available for this week.</p>
-            {% endif %}
+                <form method="GET"
+                      action="{{ url_for('workouts.workouts') }}">
 
-        {% else %}
-            <p>No exercises in this workout plan yet.</p>
-        {% endfor %}
+                    <input type="hidden"
+                           name="day"
+                           value="{{ selected_day }}">
+
+                    <label for="week">Training Week</label>
+
+                    <select name="week"
+                            id="week"
+                            onchange="this.form.submit()">
+
+                        {% for week in range(1, 13) %}
+                            <option value="{{ week }}"
+                                {% if week == selected_week %}selected{% endif %}>
+                                Week {{ week }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                    <noscript>
+                        <button type="submit">View Week</button>
+                    </noscript>
+
+                </form>
+
+            </div>
+
+            <!-- Exercise cards -->
+            <div class="exercise-list">
+
+                {% for plan_exercise in selected_workout.exercises %}
+
+                    {% set week_progression =
+                        plan_exercise.workout_progression
+                        | selectattr('week_num', 'equalto', selected_week)
+                        | first %}
+
+                    <div class="workout-exercise-card">
+
+                        <h3>{{ plan_exercise.exercise.exercise_name }}</h3>
+
+                        {% if week_progression %}
+
+                            <div class="exercise-targets">
+
+                                <div class="target-item">
+                                    <span>Sets</span>
+                                    <strong>
+                                        {{ week_progression.set_target }}
+                                    </strong>
+                                </div>
+
+                                <div class="target-item">
+                                    <span>Reps</span>
+                                    <strong>
+                                        {{ week_progression.rep_target }}
+                                    </strong>
+                                </div>
+
+                                <div class="target-item">
+                                    <span>Weight</span>
+                                    <strong>
+                                        {{ week_progression.weight_target }} lbs
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <p>No progression available for this week.</p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% else %}
+
+                    <p>No exercises in this workout plan yet.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
 
     {% else %}
+
         <p>No workout plans have been generated yet.</p>
+
     {% endif %}
 
-{% endblock %}
+</div>
 
+{% endblock %}
