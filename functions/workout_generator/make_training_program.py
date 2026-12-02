@@ -1,5 +1,4 @@
 from datetime import date, timedelta
-
 from database.database import SessionLocal
 from database.models import TrainingProgram
 

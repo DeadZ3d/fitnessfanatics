@@ -1,25 +1,38 @@
 import random
-from functions.workout_generator.get_exercises_experience import get_exercises_experience
+
+from functions.workout_generator.get_exercises_experience import (
+    get_exercises_experience
+)
 
 
 def exercises_generator(
     experience,
     muscle_groups,
     requirements=None,
-    exercise_num=6
+    exercise_num=6,
+    preferred_muscle_groups=None,
+    exclude_exercise_ids=None
 ):
 
-    # Get exercises based on the experience
+    # Get exercises based on experience
     exercises = get_exercises_experience(experience)
 
-    # Filter exercises by muscle groups
+    # Prepare optional preferences and exclusions
+    if requirements is None:
+        requirements = {}
+
+    if preferred_muscle_groups is None:
+        preferred_muscle_groups = []
+
+    if exclude_exercise_ids is None:
+        exclude_exercise_ids = set()
+
+    # Filter exercises by muscle groups and excluded IDs
     filtered_exercises = [
         exercise for exercise in exercises
         if exercise.muscle_group in muscle_groups
+        and exercise.exercise_id not in exclude_exercise_ids
     ]
-
-    if requirements is None:
-        requirements = {}
 
     # Check that requirements don't exceed workout limit
     total_required = sum(requirements.values())
@@ -35,7 +48,7 @@ def exercises_generator(
     # Keep track of selected exercise names and equipment
     selected_combinations = set()
 
-    # Prioritizes the required exercises
+    # Prioritize required exercise types
     for exercise_type, required_count in requirements.items():
 
         matching_exercises = [
@@ -65,7 +78,7 @@ def exercises_generator(
                 (exercise.equipment or '').lower()
             ))
 
-    # Find remaining exercises (different from the required ones)
+    # Find remaining exercises
     remaining_exercises = [
         exercise for exercise in filtered_exercises
         if (
@@ -83,11 +96,32 @@ def exercises_generator(
             f'needed {exercise_num}.'
         )
 
-    # Randomly fill the remaining workout slots
+    # Separate preferred exercises from other exercises
+    preferred_exercises = [
+        exercise for exercise in remaining_exercises
+        if exercise.muscle_group in preferred_muscle_groups
+    ]
+
+    other_exercises = [
+        exercise for exercise in remaining_exercises
+        if exercise.muscle_group not in preferred_muscle_groups
+    ]
+
+    # Select preferred exercises first
+    preferred_count = min(remaining_count, len(preferred_exercises))
+
     additional_exercises = random.sample(
-        remaining_exercises,
-        remaining_count
+        preferred_exercises,
+        preferred_count
     )
+
+    # Fill any remaining slots with other exercises
+    remaining_count -= preferred_count
+
+    if remaining_count > 0:
+        additional_exercises.extend(
+            random.sample(other_exercises, remaining_count)
+        )
 
     selected_exercises.extend(additional_exercises)
 
