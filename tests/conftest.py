@@ -5,7 +5,7 @@ from flask import Flask
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-
+import functions.workout_log.save_workout_done as save_workout_module
 from database.database import Base
 from database_config import bcrypt
 
@@ -48,12 +48,15 @@ def test_session():
     registration_module.SessionLocal = TestSession
     login_module.SessionLocal = TestSession
 
+    original_workout_session = save_workout_module.SessionLocal
+    save_workout_module.SessionLocal = TestSession
+
     try:
         yield TestSession
     finally:
         registration_module.SessionLocal = original_registration_session
         login_module.SessionLocal = original_login_session
-
+        save_workout_module.SessionLocal = original_workout_session
         Base.metadata.drop_all(engine)
         engine.dispose()
 
