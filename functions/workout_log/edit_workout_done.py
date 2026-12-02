@@ -2,7 +2,8 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from database.database import SessionLocal
-from database.models import WorkoutLog
+from database.models import WorkoutLog, WorkoutPlan, WorkoutPlanExercises, TrainingProgram
+from functions.workout_generator.update_progression import update_progression
 
 
 def edit_workout(user_id, form):
@@ -35,6 +36,39 @@ def edit_workout(user_id, form):
         if workout_log.date_taken != selected_date:
             raise ValueError('Invalid workout date.')
 
+        # Retrieve the workout plan and its exercises
+        workout_plan = session.scalar(
+            select(WorkoutPlan)
+            .where(
+                WorkoutPlan.workout_plan_id == workout_log.workout_plan_id
+            )
+            .options(
+                selectinload(WorkoutPlan.exercises)
+                .selectinload(WorkoutPlanExercises.exercise)
+            )
+        )
+
+        if workout_plan is None:
+            raise ValueError('Workout plan not found.')
+
+        # Retrieve the training program belonging to the user
+        program = session.scalar(
+            select(TrainingProgram)
+            .where(
+                TrainingProgram.program_id == workout_plan.program_id,
+                TrainingProgram.user_id == user_id
+            )
+        )
+
+        if program is None:
+            raise ValueError('Training program not found.')
+
+        # Match planned exercises by their exercise ID
+        planned_exercises = {
+            exercise.exercise_id: exercise
+            for exercise in workout_plan.exercises
+        }
+
         # Retrieve the logged exercises
         logged_exercises = {
             exercise.workout_log_exercises_id: exercise
@@ -46,6 +80,7 @@ def edit_workout(user_id, form):
             raise ValueError('Invalid exercise submission.')
 
         submitted_ids = set()
+        submitted_exercises = []
 
         for index in range(exercise_count):
 
@@ -68,11 +103,38 @@ def edit_workout(user_id, form):
             if sets_done <= 0 or reps_done <= 0 or weight_done < 0:
                 raise ValueError('Invalid exercise values.')
 
-            # Update the existing logged exercise
+            # Retrieve the existing logged exercise
             exercise = logged_exercises[exercise_id]
 
+            # Find its corresponding planned exercise
+            plan_exercise = planned_exercises.get(exercise.exercise_id)
+
+            if plan_exercise is None:
+                raise ValueError('Exercise does not belong to this workout plan.')
+
+            # Update the existing logged exercise
             exercise.sets_done = sets_done
             exercise.reps_done = reps_done
             exercise.weight_done = weight_done
+
+            # Store the updated performance for progression
+            submitted_exercises.append({
+                'workout_plan_exercises_id': (
+                    plan_exercise.workout_plan_exercises_id
+                ),
+                'exercise_id': exercise.exercise_id,
+                'sets_done': sets_done,
+                'reps_done': reps_done,
+                'weight_done': weight_done
+            })
+
+        # Recalculate future progression using the edited performance
+        update_progression(
+            session=session,
+            program=program,
+            workout_plan=workout_plan,
+            selected_date=selected_date,
+            submitted_exercises=submitted_exercises
+        )
 
     return selected_date

@@ -1,6 +1,9 @@
 {% extends 'base/base.html' %}
 
 {% block title %}Login{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='form.css') }}">
+{% endblock %}
 
 {% block content %}
     <h1>Login</h1>

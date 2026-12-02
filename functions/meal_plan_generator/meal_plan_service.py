@@ -147,6 +147,7 @@ def plan_view(plan, today=None):
         for item in meal.items:   # ordered by item_order
             food_row = item.food_item
             foods.append({
+                'food_item_id': item.food_item_id,
                 'key': item.catalog_key,
                 'label': item.food_label,
                 'description': food_row.food_item_name if food_row else item.food_label,
@@ -158,7 +159,12 @@ def plan_view(plan, today=None):
                 'carbs': item.carbs,
                 'fat': item.fat,
             })
-        days[meal.day_index]['meals'].append({'name': meal.meal_name, 'foods': foods})
+        days[meal.day_index]['meals'].append({
+            'meal_id': meal.meal_id,
+            'meal_number': meal.meal_number,
+            'name': meal.meal_name,
+            'foods': foods,
+        })
 
     for day in days:
         for meal in day['meals']:

@@ -9,10 +9,8 @@ from database.models import User_Authentication
 from database.models import Goal
 from database.models import TrainingProgram
 from database.models import Exercises
-from database.models import CardioSession
 from database.models import WorkoutPlan
 from database.models import WorkoutPlanExercises
-from database.models import CardioSessionLog
 from database.models import WorkoutLog
 from database.models import WorkoutLogExercises
 from database.models import MealPlan

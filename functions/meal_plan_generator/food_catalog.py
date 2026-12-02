@@ -11,7 +11,7 @@ Each food has:
   fallback  - approximate (kcal, protein, carbs, fat) per 100 g, used ONLY if
               the USDA API can't be reached. Real numbers come from USDA.
 
-Add a food by adding an entry here - nothing else needs to change.
+Add food by adding an entry here - nothing else needs to change.
 """
 
 FOODS = {
@@ -45,8 +45,8 @@ FOODS = {
     'greek_yogurt': dict(label='Greek yogurt, plain nonfat', query='yogurt greek plain nonfat',
                          keywords=['yogurt', 'greek', 'nonfat'], role='breakfast_protein', max_g=350,
                          fallback=(59, 10.2, 3.6, 0.4)),
-    'cottage_cheese': dict(label='Cottage cheese, lowfat', query='cheese cottage lowfat 2% milkfat',
-                           keywords=['cottage', 'lowfat'], role='breakfast_protein', max_g=300,
+    'cottage_cheese': dict(label='Cottage cheese, low-fat', query='cheese cottage low-fat 2% milkfat',
+                           keywords=['cottage', 'low-fat'], role='breakfast_protein', max_g=300,
                            fallback=(81, 10.5, 4.8, 2.3)),
 
     # ---- carbs

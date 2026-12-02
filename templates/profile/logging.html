@@ -2,132 +2,474 @@
 
 {% block title %}Logging{% endblock %}
 
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='logging.css') }}">
+{% endblock %}
+
 {% block content %}
 
-    <a href="{{ url_for('logging.workout_history') }}">
+<div class="logging-page">
+
+    <a class="history-link" href="{{ url_for('logging.workout_history') }}">
         View Workout History
     </a>
 
-    <h1>Log Your Workouts and Meals</h1>
-
-    <label for='date'>Date</label>
-
-    <input
-        type='date'
-        id='date'
-        name='date'
-        value="{{ selected_date.isoformat() }}"
-        onchange="window.location.href='?date=' + this.value">
-
-<!-- Toggle between workout and meal logging -->
-    <div class='toggle-wrapper'>
-        <label for="myToggle" class="toggle-text">Workouts</label>
-
-        <label class='switch'>
-            <input type='checkbox' role='switch' id='myToggle'>
-            <span class='slider'></span>
-        </label>
-
-        <label for='myToggle' class='toggle-text'>Meals</label>
+    <div class="logging-header">
+        <h1>Daily Logging</h1>
+        <p>Track your workouts and keep your nutrition on target.</p>
     </div>
 
-    {% if workout %}
+    <!-- Date selector -->
+    <div class="logging-date">
+        <label for="date">Select date</label>
 
-        <div class='workout-container'>
+        <input
+            type="date"
+            id="date"
+            name="date"
+            value="{{ selected_date.isoformat() }}"
+            onchange="window.location.href='?date=' + this.value"
+        >
+    </div>
+
+    <!-- Workout / Meal toggle -->
+    <div class="logging-toggle">
+
+        <label for="myToggle" class="toggle-text">
+            Workouts
+        </label>
+
+        <label class="switch">
+            <input
+                type="checkbox"
+                role="switch"
+                id="myToggle"
+                {% if request.args.get('section') == 'meals' %}checked{% endif %}
+            >
+            <span class="slider"></span>
+        </label>
+
+        <label for="myToggle" class="toggle-text">
+            Meals
+        </label>
+    </div>
+
+
+    <!-- WORKOUT SECTION -->
+
+    <div
+        class="workout-container"
+        id="workout-section"
+        {% if request.args.get('section') == 'meals' %}hidden{% endif %}
+    >
+
+        {% if workout %}
 
             <h2>{{ workout.workout_plan_name }}</h2>
 
             <p>Day {{ workout.day }}</p>
+
             {% if not workout.is_logged and workout.progression_week %}
                 <p>Training Week {{ workout.progression_week }}</p>
             {% endif %}
 
+            {% if workout.is_logged %}
 
-    {% if workout.is_logged %}
+                <p>Workout already logged for this date.</p>
 
-        <p>Workout already logged for this date.</p>
+                <form method="POST" action="{{ url_for('logging.logging') }}">
 
-        <form method='POST' action='{{ url_for('logging.logging') }}'>
+                    <input type="hidden" name="log_type" value="edit_workout">
 
-            <input type='idden' name='log_type' value='edit_workout'>
+                    <input
+                        type="hidden"
+                        name="date"
+                        value="{{ selected_date.isoformat() }}">
 
-            <input type='hidden' name='date' value='{{ selected_date.isoformat() }}'>
+                    <input
+                        type="hidden"
+                        name="workout_log_id"
+                        value="{{ workout.workout_log_id }}">
 
-            <input type='hidden' name='workout_log_id' value='{{ workout.workout_log_id }}'>
+                    {% for exercise in workout.exercises %}
 
-            {% for exercise in workout.exercises %}
+                        <div class="exercise-card">
 
-                <div class='exercise-card'>
+                            <h3>{{ exercise.exercise_name }}</h3>
 
-                    <h3>{{ exercise.exercise_name }}</h3>
+                            <input
+                                type="hidden"
+                                name="workout_log_exercises_id_{{ loop.index0 }}"
+                                value="{{ exercise.workout_log_exercises_id }}">
 
-                    <input type='hidden' name='workout_log_exercises_id_{{ loop.index0 }}' value='{{ exercise.workout_log_exercises_id }}'>
+                            <label>Sets</label>
+                            <input
+                                type="number"
+                                name="sets_{{ loop.index0 }}"
+                                value="{{ exercise.sets }}"
+                                min="1"
+                                required>
 
-                    <label>Sets</label>
-                    <input type='number' name='sets_{{ loop.index0 }}' value='{{ exercise.sets }}' min='1' required>
+                            <label>Reps</label>
+                            <input
+                                type="number"
+                                name="reps_{{ loop.index0 }}"
+                                value="{{ exercise.reps }}"
+                                min="1"
+                                required>
 
-                    <label>Reps</label>
-                    <input type='number' name='reps_{{ loop.index0 }}' value='{{ exercise.reps }}' min='1' required>
+                            <label>Weight</label>
+                            <input
+                                type="number"
+                                name="weight_{{ loop.index0 }}"
+                                value="{{ exercise.weight }}"
+                                min="0"
+                                required>
 
-                    <label>Weight</label>
-                    <input type='number' name='weight_{{ loop.index0 }}' value='{{ exercise.weight }}' min='0' required>
+                        </div>
+                    {% endfor %}
 
-                </div>
+                    <input
+                        type="hidden"
+                        name="exercise_count"
+                        value="{{ workout.exercises|length }}">
 
-            {% endfor %}
+                    <button type="submit">Update Workout</button>
+                </form>
 
-            <input type='hidden' name='exercise_count' value='{{ workout.exercises|length }}'>
+            {% else %}
 
-            <button type='submit'>Update Workout</button>
+                <p>Planned workout</p>
 
-        </form>
+                <form method="POST" action="{{ url_for('logging.logging') }}">
 
+                    <input type="hidden" name="log_type" value="workout">
 
-    {% else %}
+                    <input
+                        type="hidden"
+                        name="date"
+                        value="{{ selected_date.isoformat() }}">
 
-        <p>Planned workout</p>
+                    <input
+                        type="hidden"
+                        name="workout_plan_id"
+                        value="{{ workout.workout_plan_id }}">
 
-        <form method='POST' action='{{ url_for('logging.logging') }}'>
-        <input type='hidden' name='log_type' value='workout'>
+                    <input
+                        type="hidden"
+                        name="exercise_count"
+                        value="{{ workout.exercises|length }}">
 
-        <input type='hidden' name='date' value='{{ selected_date.isoformat() }}'>
+                    {% for exercise in workout.exercises %}
 
-        <input type='hidden' name='workout_plan_id' value='{{ workout.workout_plan_id }}'>
+                        <div class="exercise-card">
 
-        <input type='hidden' name='exercise_count' value='{{ workout.exercises|length }}'>
+                            <h3>{{ exercise.exercise_name }}</h3>
 
-            {% for exercise in workout.exercises %}
+                            <input
+                                type="hidden"
+                                name="workout_plan_exercises_id_{{ loop.index0 }}"
+                                value="{{ exercise.workout_plan_exercises_id }}">
 
-                <div class='exercise-card'>
+                            <label>Sets</label>
+                            <input
+                                type="number"
+                                name="sets_{{ loop.index0 }}"
+                                value="{{ exercise.sets }}"
+                                min="1"
+                                required>
 
-                    <h3>{{ exercise.exercise_name }}</h3>
+                            <label>Reps</label>
+                            <input
+                                type="number"
+                                name="reps_{{ loop.index0 }}"
+                                value="{{ exercise.reps }}"
+                                min="1"
+                                required>
 
-                    <input type='hidden' name='workout_plan_exercises_id_{{ loop.index0 }}' value='{{ exercise.workout_plan_exercises_id }}'>
+                            <label>Weight</label>
+                            <input
+                                type="number"
+                                name="weight_{{ loop.index0 }}"
+                                value="{{ exercise.weight }}"
+                                min="0"
+                                required>
+                        </div>
 
-                    <label>Sets</label>
-                    <input type='number' name='sets_{{ loop.index0 }}' value='{{ exercise.sets }}' min='1' required>
+                    {% endfor %}
 
-                    <label>Reps</label>
-                    <input type='number' name='reps_{{ loop.index0 }}' value='{{ exercise.reps }}' min='1' required>
+                    <button type="submit">Save Workout</button>
+                </form>
 
-                    <label>Weight</label>
-                    <input type='number' name='weight_{{ loop.index0 }}' value='{{ exercise.weight }}' min='0' required>
+            {% endif %}
 
-                </div>
+        {% else %}
 
-            {% endfor %}
-
-            <button type='submit'>Save Workout</button>
-
-            </form>
-
-    {% endif %}
-
+            <div class="logging-empty">
+                No workout plan found. Please create a training program first.
+            </div>
+        {% endif %}
     </div>
 
-    {% else %}
 
-        <p>No workout plan found. Please create a training program first.</p>
+    <!-- MEAL SECTION -->
 
-    {% endif %}
+    <div
+        class="meal-container"
+        id="meal-section"
+        {% if request.args.get('section') != 'meals' %}hidden{% endif %}>
+
+        {% if meal_day and meal_day.meals %}
+
+            <!-- Daily nutrition summary -->
+            <div class="nutrition-summary">
+
+                <h2>Daily Nutrition</h2>
+
+                <p>
+                    Planned nutrition for {{ meal_day.name }}
+                </p>
+
+                <div class="nutrition-grid">
+
+                    <div class="nutrition-item">
+                        <span>Calories</span>
+                        <strong>
+                            {{ meal_day.totals.calories|round(0)|int }}
+                        </strong>
+                        <small>
+                            Target: {{ meal_plan.calories.target|round(0)|int }} kcal
+                        </small>
+                    </div>
+
+                    <div class="nutrition-item">
+                        <span>Protein</span>
+                        <strong>
+                            {{ meal_day.totals.protein|round(1) }}g
+                        </strong>
+                        <small>
+                            Target: {{ meal_plan.macros.protein|round(0)|int }}g
+                        </small>
+                    </div>
+
+                    <div class="nutrition-item">
+                        <span>Carbs</span>
+                        <strong>
+                            {{ meal_day.totals.carbs|round(1) }}g
+                        </strong>
+                        <small>
+                            Target: {{ meal_plan.macros.carbs|round(0)|int }}g
+                        </small>
+                    </div>
+
+                    <div class="nutrition-item">
+                        <span>Fat</span>
+                        <strong>
+                            {{ meal_day.totals.fat|round(1) }}g
+                        </strong>
+                        <small>
+                            Target: {{ meal_plan.macros.fat|round(0)|int }}g
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Individual meals -->
+
+            {% for planned_meal in meal_day.meals %}
+
+                {# Find the matching logged meal, if one exists #}
+                {% set meal = namespace(logged=None) %}
+
+                {% for logged_meal in logged_meals %}
+                    {% if logged_meal.meal_id == planned_meal.meal_id
+                          and logged_meal.is_logged %}
+                        {% set meal.logged = logged_meal %}
+                    {% endif %}
+                {% endfor %}
+
+                <div class="meal-card">
+
+                    <div class="meal-card-header">
+
+                        <div>
+                            <h3>{{ planned_meal.name }}</h3>
+
+                            {% if meal.logged %}
+                                <p>{{ meal.logged.foods|length }} food items logged</p>
+                            {% else %}
+                                <p>{{ planned_meal.foods|length }} planned food items</p>
+                            {% endif %}
+                        </div>
+
+                        {% if meal.logged %}
+                            <span class="meal-status">Logged</span>
+                        {% else %}
+                            <span class="meal-status">Planned</span>
+                        {% endif %}
+                    </div>
+
+
+                    {% if meal.logged %}
+
+                        <!-- Edit existing meal -->
+                        <form method="POST" action="{{ url_for('logging.logging') }}">
+
+                            <input type="hidden" name="log_type" value="edit_meal">
+
+                            <input
+                                type="hidden"
+                                name="date"
+                                value="{{ selected_date.isoformat() }}">
+
+                            <input
+                                type="hidden"
+                                name="meal_plan_id"
+                                value="{{ meal_plan.meal_plan_id }}">
+
+                            <input
+                                type="hidden"
+                                name="meal_id"
+                                value="{{ planned_meal.meal_id }}">
+
+                            <input
+                                type="hidden"
+                                name="meal_log_id"
+                                value="{{ meal.logged.meal_log_id }}">
+
+                            {% for food in meal.logged.foods %}
+
+                                <div class="food-card">
+
+                                    <div class="food-details">
+                                        <h4>{{ food.food_name }}</h4>
+                                    </div>
+
+                                    <div class="food-quantity">
+
+                                        <label for="quantity-{{ planned_meal.meal_id }}-{{ loop.index0 }}">
+                                            Amount eaten (g)
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="quantity-{{ planned_meal.meal_id }}-{{ loop.index0 }}"
+                                            name="quantity_{{ loop.index0 }}"
+                                            value="{{ food.quantity }}"
+                                            min="0.1"
+                                            step="0.1"
+                                            required>
+
+                                        <input
+                                            type="hidden"
+                                            name="food_eaten_id_{{ loop.index0 }}"
+                                            value="{{ food.food_eaten_id }}">
+
+                                    </div>
+                                </div>
+
+                            {% endfor %}
+
+                            <input
+                                type="hidden"
+                                name="food_count"
+                                value="{{ meal.logged.foods|length }}">
+
+                            <button class="meal-save-button" type="submit">
+                                Update {{ planned_meal.name }}
+                            </button>
+                        </form>
+
+
+                    {% else %}
+
+                        <!-- Save a new meal -->
+                        <form method="POST" action="{{ url_for('logging.logging') }}">
+
+                            <input type="hidden" name="log_type" value="meal">
+
+                            <input
+                                type="hidden"
+                                name="date"
+                                value="{{ selected_date.isoformat() }}">
+
+                            <input
+                                type="hidden"
+                                name="meal_plan_id"
+                                value="{{ meal_plan.meal_plan_id }}">
+
+                            <input
+                                type="hidden"
+                                name="meal_id"
+                                value="{{ planned_meal.meal_id }}">
+
+                            {% for food in planned_meal.foods %}
+
+                                <div class="food-card">
+
+                                    <div class="food-details">
+
+                                        <h4>{{ food.label }}</h4>
+                                        <p>{{ food.description }}</p>
+
+                                        <div class="food-nutrition">
+                                            {{ food.calories|round(1) }} kcal
+                                            &nbsp;|&nbsp;
+                                            P: {{ food.protein|round(1) }}g
+                                            &nbsp;|&nbsp;
+                                            C: {{ food.carbs|round(1) }}g
+                                            &nbsp;|&nbsp;
+                                            F: {{ food.fat|round(1) }}g
+                                        </div>
+                                    </div>
+
+                                    <div class="food-quantity">
+
+                                        <label for="quantity-{{ planned_meal.meal_id }}-{{ loop.index0 }}">
+                                            Amount eaten (gr)
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="quantity-{{ planned_meal.meal_id }}-{{ loop.index0 }}"
+                                            name="quantity_{{ loop.index0 }}"
+                                            value="{{ food.grams }}"
+                                            min="0.1"
+                                            step="0.1"
+                                            required>
+
+                                        <input
+                                            type="hidden"
+                                            name="food_item_id_{{ loop.index0 }}"
+                                            value="{{ food.food_item_id }}">
+
+                                    </div>
+                                </div>
+                            {% endfor %}
+
+                            <input
+                                type="hidden"
+                                name="food_count"
+                                value="{{ planned_meal.foods|length }}">
+
+                            <button class="meal-save-button" type="submit">
+                                Save {{ planned_meal.name }}
+                            </button>
+
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+        {% else %}
+            <div class="logging-empty">
+                No meals found for this date.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='javascript/toggle_log.js') }}"></script>
+
 {% endblock %}

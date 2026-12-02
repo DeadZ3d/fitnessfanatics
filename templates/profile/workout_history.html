@@ -2,7 +2,9 @@
 {% extends 'base/base.html' %}
 
 {% block title %}Workout History{% endblock %}
-
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='workout_history.css') }}">
+{% endblock %}
 {% block content %}
 
     <h1>Workout History</h1>

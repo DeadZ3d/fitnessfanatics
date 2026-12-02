@@ -3,13 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+
+    {% block styles %}{% endblock %}
 </head>
 <body>
     <nav class="navbar">
         <ul>
-            <li><img src="/static/logo.jpg" class="nav-logo" alt="Logo"></li>
-             {% if current_user.is_authenticated %}
+            <li><img src="{{ url_for('static', filename='logo.jpg') }}" class="nav-logo" alt="Logo"></li>
+
+            {% if current_user.is_authenticated %}
                 <li><a href="{{ url_for('home.home') }}">Home</a></li>
                 <li><a href="{{ url_for('workouts.workouts') }}">Workouts</a></li>
                 <li><a href="{{ url_for('logging.logging') }}">Logging</a></li>
@@ -24,6 +28,7 @@
             {% endif %}
         </ul>
     </nav>
+
     <div class="content">
         {% block content %}{% endblock %}
     </div>

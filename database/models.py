@@ -93,7 +93,6 @@ class TrainingProgram(Base):
 
     user: Mapped[User] = relationship(back_populates='programs')
     goal: Mapped[Goal] = relationship(back_populates='programs')
-    cardio_sessions: Mapped[list[CardioSession]] = relationship(back_populates='program')
     workout_plan: Mapped[list[WorkoutPlan]] = relationship(back_populates='program')
     meal_plan: Mapped[MealPlan | None] = relationship(back_populates='program')
 
@@ -121,21 +120,6 @@ class Exercises(Base):
             "experience IN ('Beginner', 'Intermediate', 'Advanced')"
         ),
     )
-
-# Cardio Session based on the goal
-class CardioSession(Base):
-    __tablename__ = 'cardio_session'
-
-    cardio_session_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    cardio_session_name: Mapped[str] = mapped_column(String(50), nullable=False)
-    distance_target: Mapped[float] = mapped_column(Float, nullable=False)
-    duration_target: Mapped[float] = mapped_column(Float, nullable=False)
-    speed_target: Mapped[float] = mapped_column(Float, nullable=False)
-
-    program_id: Mapped[int] = mapped_column(ForeignKey('training_program.program_id'), nullable=False)
-
-    program: Mapped[TrainingProgram] = relationship(back_populates='cardio_sessions')
-    logs: Mapped[list[CardioSessionLog]] = relationship(back_populates='cardio')
 
 # Plan generated based on the goal
 class WorkoutPlan(Base):
@@ -181,6 +165,7 @@ class WorkoutPlanExercises(Base):
         CheckConstraint('weight_target >= 0')
     )
 
+# Tracking the progress throughout the program
 class WorkoutProgression(Base):
     __tablename__ = 'workout_progression'
 
@@ -202,24 +187,6 @@ class WorkoutProgression(Base):
         CheckConstraint('set_target > 0'),
         CheckConstraint('rep_target > 0'),
         CheckConstraint('weight_target >= 0'),
-    )
-
-# Actual cardio session done
-class CardioSessionLog(Base):
-    __tablename__ = 'cardio_session_log'
-
-    cardio_log_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    duration_taken: Mapped[float] = mapped_column(Float, nullable=False)
-    distance_taken: Mapped[float] = mapped_column(Float, nullable=False)
-    speed: Mapped[float | None] = mapped_column(Float)
-    date_taken: Mapped[date] = mapped_column(Date, default=date.today)
-
-    cardio_session_id: Mapped[int] = mapped_column(ForeignKey('cardio_session.cardio_session_id'), nullable=False)
-    cardio: Mapped[CardioSession] = relationship(back_populates='logs')
-
-    __table_args__ = (
-        CheckConstraint('duration_taken > 0'),
-        CheckConstraint('distance_taken > 0'),
     )
 
 # Workout done or not
@@ -309,7 +276,7 @@ class FoodItems(Base):
     catalog_key: Mapped[str | None] = mapped_column(String(50), unique=True)
 
     meal_plan_items: Mapped[list[MealPlanItems]] = relationship(back_populates='food_item')
-    food_logs: Mapped[list[FoodItemLog]] = relationship(back_populates='food_item')
+    food_logs: Mapped[list['FoodItemLog']] = relationship(back_populates='food_item')
 
     __table_args__ = (
         CheckConstraint('calories_per_100g IS NULL OR calories_per_100g >= 0'),
@@ -361,7 +328,7 @@ class MealPlanItems(Base):
 
     meal_id: Mapped[int] = mapped_column(ForeignKey('meals.meal_id'), nullable=False)
     # Empty when USDA could not be reached and approximate values were used.
-    food_item_id: Mapped[int | None] = mapped_column(ForeignKey('food_items.food_item_id'))
+    food_item_id: Mapped[int | None] = mapped_column(ForeignKey('food_items.food_item_id'), nullable=False)
 
     meal: Mapped[Meals] = relationship(back_populates='items')
     food_item: Mapped[FoodItems | None] = relationship(back_populates='meal_plan_items')
@@ -384,6 +351,10 @@ class MealLog(Base):
     user: Mapped[User] = relationship(back_populates='meal_logs')
     food_items: Mapped[list[FoodItemLog]] = relationship(back_populates='meal_log')
 
+    __table_args__ = (
+        UniqueConstraint('user_id', 'date_taken', 'meal_number', name='unique_meal_log_id'),
+    )
+
 # Foods eaten
 class FoodItemLog(Base):
     __tablename__ = 'food_item_log'
@@ -395,9 +366,9 @@ class FoodItemLog(Base):
     food_item_id: Mapped[int] = mapped_column(ForeignKey('food_items.food_item_id'), nullable=False)
 
     meal_log: Mapped[MealLog] = relationship(back_populates='food_items')
-    food_item: Mapped[FoodItems] = relationship(back_populates='food_logs')
+    food_item: Mapped[FoodItems] = relationship('FoodItems', back_populates='food_logs')
 
     __table_args__ = (
         CheckConstraint('quantity > 0', name='food_log_positive_quantity'),
-        UniqueConstraint('meal_log_id', name='meal_log_meal_id_uniq'),
+        UniqueConstraint('meal_log_id', 'food_item_id', name='unique_food_per_meal_log'),
     )

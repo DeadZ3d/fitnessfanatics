@@ -1,7 +1,9 @@
 {% extends 'base/base.html' %}
 
 {% block title %}Food Search{% endblock %}
-
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='meal_plan.css') }}">
+{% endblock %}
 {% block content %}
     <h1>Food Nutrition Search</h1>
     <p class="muted">Look up any food on USDA FoodData Central. Values are per 100 g.</p>

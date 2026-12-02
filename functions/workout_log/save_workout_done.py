@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from database.database import SessionLocal
 from database.models import TrainingProgram, WorkoutPlan, WorkoutLog, WorkoutLogExercises
-
+from functions.workout_generator.update_progression import update_progression
 
 def save_workout(user_id, form):
 
@@ -84,6 +84,7 @@ def save_workout(user_id, form):
                 raise ValueError('Please enter valid exercise values.')
 
             submitted_exercises.append({
+                'workout_plan_exercises_id': exercise.workout_plan_exercises_id,
                 'exercise_id': exercise.exercise_id,
                 'sets_done': sets_done,
                 'reps_done': reps_done,
@@ -113,5 +114,14 @@ def save_workout(user_id, form):
             )
 
             session.add(workout_log_exercise)
+
+        # Update the workout progression using actual performance.
+        update_progression(
+            session=session,
+            program=program,
+            workout_plan=workout_plan,
+            selected_date=selected_date,
+            submitted_exercises=submitted_exercises
+        )
 
     return selected_date

@@ -1,0 +1,364 @@
+.logging-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 50px;
+}
+
+.logging-header {
+    margin-bottom: 28px;
+}
+
+.logging-header h1 {
+    margin-bottom: 8px;
+    font-size: 2rem;
+}
+
+.logging-header p {
+    color: #777;
+    margin: 0;
+}
+
+.history-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+
+.logging-date {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+}
+
+.logging-date label {
+    font-weight: 600;
+}
+
+.logging-date input {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font: inherit;
+}
+
+
+.logging-toggle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 28px 0;
+}
+
+.logging-toggle .toggle-text {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logging-toggle .switch {
+    position: relative;
+    display: inline-block;
+    width: 54px;
+    height: 30px;
+}
+
+.logging-toggle .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.logging-toggle .slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: #cbd5e1;
+    border-radius: 30px;
+    transition: 0.25s;
+}
+
+.logging-toggle .slider::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    left: 4px;
+    bottom: 4px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.25s;
+}
+
+.logging-toggle input:checked + .slider {
+    background: #16a34a;
+}
+
+.logging-toggle input:checked + .slider::before {
+    transform: translateX(24px);
+}
+
+.logging-toggle input:focus-visible + .slider {
+    outline: 3px solid #86efac;
+    outline-offset: 3px;
+}
+
+.nutrition-summary {
+    margin-bottom: 28px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+}
+
+.nutrition-summary h2 {
+    margin: 0 0 6px;
+}
+
+.nutrition-summary > p {
+    margin: 0 0 18px;
+    color: #777;
+    font-size: 0.9rem;
+}
+
+.nutrition-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.nutrition-item {
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+.nutrition-item span {
+    display: block;
+    color: #777;
+    font-size: 0.85rem;
+}
+
+.nutrition-item strong {
+    display: block;
+    margin: 6px 0;
+    font-size: 1.5rem;
+}
+
+.nutrition-item small {
+    color: #777;
+}
+
+.meal-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.meal-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+}
+
+.meal-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.meal-card-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.meal-card-header p {
+    margin: 5px 0 0;
+    color: #777;
+    font-size: 0.85rem;
+}
+
+.meal-status {
+    padding: 5px 11px;
+    background: #ecfdf5;
+    color: #15803d;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.meal-card form {
+    padding: 18px 22px 22px;
+}
+
+
+.food-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 145px;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.food-card:last-of-type {
+    border-bottom: none;
+}
+
+.food-details h4 {
+    margin: 0 0 5px;
+    font-size: 1rem;
+}
+
+.food-details p {
+    margin: 0 0 7px;
+    color: #777;
+    font-size: 0.85rem;
+}
+
+.food-nutrition {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.food-quantity label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.food-quantity input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.food-quantity input:focus,
+.logging-date input:focus {
+    outline: 2px solid #86efac;
+    border-color: #16a34a;
+}
+
+
+.meal-save-button {
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 9px;
+    background: #16a34a;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.meal-save-button:hover {
+    background: #15803d;
+}
+
+.workout-container {
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+}
+
+.workout-container h2 {
+    margin-top: 0;
+}
+
+.workout-container .exercise-card {
+    margin: 14px 0;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.workout-container .exercise-card input {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 9px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+}
+
+.workout-container button {
+    margin-top: 16px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #16a34a;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+
+.logging-empty {
+    padding: 30px 20px;
+    text-align: center;
+    color: #777;
+    background: #fff;
+    border: 1px dashed #ddd;
+    border-radius: 14px;
+}
+
+
+
+@media (max-width: 700px) {
+
+    .logging-page {
+        padding: 16px 12px 35px;
+    }
+
+    .logging-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .nutrition-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .meal-card-header {
+        padding: 15px;
+    }
+
+    .meal-card form {
+        padding: 12px 15px 18px;
+    }
+
+    .food-card {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .food-quantity {
+        max-width: 180px;
+    }
+
+    .logging-toggle {
+        margin: 22px 0;
+    }
+}
+
+#workout-section[hidden],
+#meal-section[hidden] {
+    display: none !important;
+}

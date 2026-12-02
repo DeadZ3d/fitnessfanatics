@@ -20,7 +20,6 @@ bcrypt.init_app(app)
 login_manager.init_app(app)
 login_manager.login_view = 'login'
 
-
 app.register_blueprint(authentication_bp)
 app.register_blueprint(goals_bp)
 app.register_blueprint(home_bp)
