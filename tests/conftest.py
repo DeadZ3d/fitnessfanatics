@@ -1,4 +1,5 @@
-
+import os
+os.environ.setdefault('SECRET_KEY', 'testing-secret-key')
 import pytest
 from flask import Flask
 from sqlalchemy import create_engine
@@ -10,6 +11,9 @@ from database_config import bcrypt
 
 import functions.register_form_validation as registration_module
 import functions.login_form_validation as login_module
+
+
+
 
 
 @pytest.fixture
