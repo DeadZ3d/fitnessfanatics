@@ -1,9 +1,9 @@
 from sqlalchemy import select
-from database.database import SessionLocal
 from database.models import Exercises
 
-# Getting the exercises experience.
-def get_exercises_experience(experience):
+
+# Gets exercises for the user's experience level
+def get_exercises_experience(session, experience):
 
     user_experience = {
         'Beginner': ['Beginner'],
@@ -16,12 +16,10 @@ def get_exercises_experience(experience):
     if allowed_exercises is None:
         raise ValueError(f'Invalid experience level: {experience}')
 
-    with SessionLocal() as session:
-
-        exercises = session.scalars(
-            select(Exercises).where(
-                Exercises.experience.in_(allowed_exercises)
+    exercises = session.scalars(
+        select(Exercises).where(
+            Exercises.experience.in_(allowed_exercises)
         )
-        ).all()
+    ).all()
 
-        return exercises
+    return exercises

@@ -17,8 +17,9 @@ app: Flask = Flask(__name__, template_folder='templates', static_folder='static'
 
 app.config.from_object(Config)
 bcrypt.init_app(app)
+login_manager.login_view = 'authentication.login'
 login_manager.init_app(app)
-login_manager.login_view = 'login'
+
 
 app.register_blueprint(authentication_bp)
 app.register_blueprint(goals_bp)

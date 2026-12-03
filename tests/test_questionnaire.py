@@ -1,5 +1,5 @@
 from functions.questionnaire_goals import planner_goals
-from functions.workoutgenerator import SESSION_LENGTHS
+from functions.workout_defaults import SESSION_LENGTHS
 
 
 def test_losing_weight_goal():

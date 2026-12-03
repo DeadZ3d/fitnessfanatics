@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 import functions.workout_log.save_workout_done as save_workout_module
 from database.database import Base
 from database_config import bcrypt
-
+import blueprints.workout.training_program_setup as training_setup_module
 import functions.register_form_validation as registration_module
 import functions.login_form_validation as login_module
 
@@ -51,12 +51,16 @@ def test_session():
     original_workout_session = save_workout_module.SessionLocal
     save_workout_module.SessionLocal = TestSession
 
+    original_training_setup_session = training_setup_module.SessionLocal
+    training_setup_module.SessionLocal = TestSession
+
     try:
         yield TestSession
     finally:
         registration_module.SessionLocal = original_registration_session
         login_module.SessionLocal = original_login_session
         save_workout_module.SessionLocal = original_workout_session
+        training_setup_module.SessionLocal = original_training_setup_session
         Base.metadata.drop_all(engine)
         engine.dispose()
 

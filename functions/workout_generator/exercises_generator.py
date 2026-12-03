@@ -6,6 +6,7 @@ from functions.workout_generator.get_exercises_experience import (
 
 
 def exercises_generator(
+    session,
     experience,
     muscle_groups,
     requirements=None,
@@ -15,9 +16,8 @@ def exercises_generator(
 ):
 
     # Get exercises based on experience
-    exercises = get_exercises_experience(experience)
+    exercises = get_exercises_experience(session, experience)
 
-    # Prepare optional preferences and exclusions
     if requirements is None:
         requirements = {}
 

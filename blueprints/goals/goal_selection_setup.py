@@ -1,43 +1,38 @@
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from database.database import SessionLocal
 from database.models import TrainingProgram, Goal, WorkoutPlan
-from functions.workout_generator.generate_workout_plan import generate_workout_plan
 
 
 def get_goal_selection_data(user_id):
 
     with SessionLocal() as session:
 
-        # Gets the training program
+        # Retrieve the user's most recent training program
         program = session.scalar(
             select(TrainingProgram)
             .where(TrainingProgram.user_id == user_id)
             .order_by(TrainingProgram.program_id.desc())
+            .options(
+                selectinload(TrainingProgram.workout_plan)
+                .selectinload(WorkoutPlan.exercises)
+            )
         )
 
+        # Check whether a training program exists
         if not program or program.goal_id is None:
             return None
 
-        program_id = program.program_id
-        experience = program.experience
-        frequency = int(program.frequency)
+        # Check if the correct number of workout plans exists
+        if len(program.workout_plan) != program.frequency:
+            return None
 
-        # Get the goal with the training goal
+        # Check that every workout plan contains exercises
+        for workout_plan in program.workout_plan:
+            if not workout_plan.exercises:
+                return None
+
+        # Retrieve the goal
         goal = session.get(Goal, program.goal_id)
 
-        # Gets the names of workout plans that already exist for this program
-        existing_plan_names = session.scalars(
-            select(WorkoutPlan.workout_plan_name)
-            .where(WorkoutPlan.program_id == program_id)
-        ).all()
-
-    # Generate the new workout plan
-    generate_workout_plan(
-        program_id=program_id,
-        experience=experience,
-        frequency=frequency,
-        existing_plan_names=existing_plan_names
-    )
-
-    # Return the goal
-    return goal
+        return goal

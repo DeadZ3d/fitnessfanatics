@@ -25,16 +25,15 @@ def remember_goals(goal_type, experience=None, minutes=None, keep_existing=False
     session['goals'] = {**get_goals(), **planner_goals(goal_type, experience, minutes)}
 
 
-
 @goals_bp.route('/goal_selection')
 @login_required
 def goal_selection():
-    user_id = int(current_user.get_id())
 
+    user_id = int(current_user.get_id())
     goal = get_goal_selection_data(user_id)
 
     if goal is None:
-        return redirect(url_for('setup_questionnaire'))
+        return redirect(url_for('goals.setup_questionnaire'))
 
     return render_template('base/home.html', goal=goal)
 

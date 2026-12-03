@@ -5,7 +5,7 @@ The questionnaire and those pages use slightly different names, for example
 "Losing Weight" vs "Weight Loss" and "beginner" vs "Beginner", so they are
 translated here.
 """
-from functions.workoutgenerator import EXPERIENCE, GOALS, SESSION_LENGTHS
+from functions.workout_defaults import EXPERIENCE, GOALS, SESSION_LENGTHS
 
 GOAL_NAMES = {
     'Losing Weight': 'Weight Loss',
