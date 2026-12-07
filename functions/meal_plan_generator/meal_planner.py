@@ -45,7 +45,7 @@ def _sex(gender):
     value = (gender or '').strip().lower()
     if value.startswith('m'):
         return 'male'
-    if value.startswith('f') or value.startswith('w'):
+    if value.startswith(('f', 'w')):
         return 'female'
     return 'other'
 
