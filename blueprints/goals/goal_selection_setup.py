@@ -1,7 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+
 from database.database import SessionLocal
-from database.models import TrainingProgram, Goal, WorkoutPlan
+from database.models import Goal, TrainingProgram, WorkoutPlan
 
 
 def get_goal_selection_data(user_id):

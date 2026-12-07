@@ -3,14 +3,7 @@ from datetime import date, timedelta
 import pytest
 
 import functions.workout_generator.generate_workout_plan as generator_module
-
-from database.models import (
-    User,
-    Goal,
-    TrainingProgram,
-    WorkoutPlan,
-    Exercises
-)
+from database.models import Exercises, Goal, TrainingProgram, User, WorkoutPlan
 
 
 @pytest.mark.parametrize(

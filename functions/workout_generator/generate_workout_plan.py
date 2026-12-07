@@ -1,9 +1,11 @@
 from database.models import TrainingProgram, User
+from functions.workout_generator.create_workout_plan import create_workout_plan
 from functions.workout_generator.exercises_generator import exercises_generator
 from functions.workout_generator.get_exercise_target import get_exercise_targets
 from functions.workout_generator.get_start_weight import get_starting_weight
-from functions.workout_generator.workout_plan_exercises import add_exercise_to_workout_plan
-from functions.workout_generator.create_workout_plan import create_workout_plan
+from functions.workout_generator.workout_plan_exercises import (
+    add_exercise_to_workout_plan,
+)
 
 # The following are the workout splits.
 upper_lower = {

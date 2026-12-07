@@ -22,8 +22,14 @@ from sqlalchemy.orm import selectinload
 from database.database import SessionLocal
 from database.models import MealPlan, MealPlanItems, Meals
 from functions.meal_plan_generator.food_cache import FoodLookup
-from functions.meal_plan_generator.meal_planner import (DAY_NAMES, build_week_plan, calorie_target, grocery_list,
-                                                        macro_targets, week_start_for)
+from functions.meal_plan_generator.meal_planner import (
+    DAY_NAMES,
+    build_week_plan,
+    calorie_target,
+    grocery_list,
+    macro_targets,
+    week_start_for,
+)
 
 
 def targets_for(user, goals):

@@ -1,8 +1,15 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, EmailField, PasswordField, SubmitField, SelectField
-from wtforms.fields.numeric import IntegerField
-from wtforms.validators import DataRequired, InputRequired, Length, ValidationError, Email
 from sqlalchemy import select
+from wtforms import EmailField, PasswordField, SelectField, StringField, SubmitField
+from wtforms.fields.numeric import IntegerField
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    InputRequired,
+    Length,
+    ValidationError,
+)
+
 from database.database import SessionLocal
 from database.models import User_Authentication
 

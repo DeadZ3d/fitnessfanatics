@@ -1,4 +1,5 @@
 from sqlalchemy import select
+
 from database.models import Exercises
 
 

@@ -1,6 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import EmailField, PasswordField, SubmitField
-from wtforms.validators import InputRequired, Length, Email
+from wtforms.validators import Email, InputRequired, Length
+
 
 class LoginForm(FlaskForm):
     email = EmailField(validators=[InputRequired(), Email(), Length(max=100),], render_kw={'placeholder': 'Email Address'},)

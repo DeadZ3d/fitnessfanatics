@@ -1,20 +1,14 @@
 from flask_wtf import FlaskForm
-from wtforms import (
-    StringField,
-    SelectField,
-    IntegerField,
-    FloatField,
-    SubmitField
-)
-from wtforms.validators import (
-    InputRequired,
-    DataRequired,
-    Length,
-    Email,
-    NumberRange,
-    ValidationError
-)
 from sqlalchemy import select
+from wtforms import FloatField, IntegerField, SelectField, StringField, SubmitField
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    InputRequired,
+    Length,
+    NumberRange,
+    ValidationError,
+)
 
 from database.database import SessionLocal
 from database.models import User_Authentication

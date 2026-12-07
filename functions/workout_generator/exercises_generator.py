@@ -1,7 +1,7 @@
 import random
 
 from functions.workout_generator.get_exercises_experience import (
-    get_exercises_experience
+    get_exercises_experience,
 )
 
 

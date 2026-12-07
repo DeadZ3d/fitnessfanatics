@@ -1,7 +1,8 @@
-from flask import render_template, Blueprint, redirect, url_for, flash
+from flask import Blueprint, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
-from blueprints.profile.profile_page_setup import get_profile_page_data
+
 from blueprints.profile.edit_profile_form import EditProfileForm
+from blueprints.profile.profile_page_setup import get_profile_page_data
 from functions.update_profile import update_profile
 
 profile_bp = Blueprint('profile', __name__)

@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+
 from database.database import SessionLocal
 from database.models import WorkoutLog, WorkoutLogExercises
 

@@ -1,16 +1,17 @@
 from datetime import date
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_required, current_user
+
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+
 from blueprints.goals.routes import get_goals
+from functions.meal_log.edit_meal_taken import edit_meal
+from functions.meal_log.get_meal_for_day import get_meals_for_date
+from functions.meal_log.save_meal_taken import save_meal
 from functions.meal_plan_generator.meal_plan_service import get_week_plan
+from functions.workout_log.edit_workout_done import edit_workout
 from functions.workout_log.get_workout_date import get_workout_for_date
 from functions.workout_log.get_workout_log import get_workout_history
 from functions.workout_log.save_workout_done import save_workout
-from functions.workout_log.edit_workout_done import edit_workout
-from functions.meal_log.save_meal_taken import save_meal
-from functions.meal_log.edit_meal_taken import edit_meal
-from functions.meal_log.get_meal_for_day import get_meals_for_date
-
 
 logging_bp = Blueprint('logging', __name__)
 
@@ -131,7 +132,7 @@ def logging():
     )
 
     # Retrieve the meal plan for the selected date
-    meal_plan, meal_api_error, was_rebuilt = get_week_plan(
+    meal_plan, _, _ = get_week_plan(
         current_user,
         get_goals(),
         today=selected_date

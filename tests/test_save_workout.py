@@ -1,16 +1,18 @@
-import pytest
 from datetime import date
-from functions.workout_log.save_workout_done import save_workout
+
+import pytest
+
 from database.models import (
-    User,
+    Exercises,
     Goal,
     TrainingProgram,
-    Exercises,
+    User,
+    WorkoutLog,
+    WorkoutLogExercises,
     WorkoutPlan,
     WorkoutPlanExercises,
-    WorkoutLog,
-    WorkoutLogExercises
 )
+from functions.workout_log.save_workout_done import save_workout
 
 
 @pytest.fixture

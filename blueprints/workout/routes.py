@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template, url_for, redirect, request, abort
-from flask_login import login_required, current_user
+from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+
 from blueprints.workout.workouts_page_setup import get_workouts_page_data
 from database.database import SessionLocal
 from database.models import WorkoutPlan

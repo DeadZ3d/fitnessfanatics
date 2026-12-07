@@ -1,6 +1,6 @@
 
-from functions.register_form_validation import register_form_validation
 from functions.login_form_validation import login_form_validation
+from functions.register_form_validation import register_form_validation
 
 
 def create_test_account(app, test_form):

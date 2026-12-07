@@ -1,24 +1,9 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
-from database.database import Base
 from alembic import context
-from database.models import User
-from database.models import User_Authentication
-from database.models import Goal
-from database.models import TrainingProgram
-from database.models import Exercises
-from database.models import WorkoutPlan
-from database.models import WorkoutPlanExercises
-from database.models import WorkoutLog
-from database.models import WorkoutLogExercises
-from database.models import MealPlan
-from database.models import FoodItems
-from database.models import Meals
-from database.models import MealPlanItems
-from database.models import MealLog
-from database.models import FoodItemLog
+from sqlalchemy import engine_from_config, pool
+
+from database.database import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -3,12 +3,12 @@ from datetime import date, timedelta
 
 import blueprints.workout.training_program_setup as training_setup_module
 from database.models import (
-    User,
+    Exercises,
     Goal,
     TrainingProgram,
+    User,
     WorkoutPlan,
     WorkoutPlanExercises,
-    Exercises
 )
 
 

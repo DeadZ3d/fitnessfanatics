@@ -1,11 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+
 from database.database import SessionLocal
-from database.models import (
-    TrainingProgram,
-    WorkoutPlan,
-    WorkoutPlanExercises
-)
+from database.models import TrainingProgram, WorkoutPlan, WorkoutPlanExercises
 
 
 def get_workouts_page_data(user_id, selected_week, selected_day):

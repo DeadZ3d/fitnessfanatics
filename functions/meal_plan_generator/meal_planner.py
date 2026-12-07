@@ -14,7 +14,13 @@ It takes a `lookup` function that returns nutrition per 100 g for a food key, wh
 import random
 from datetime import date, timedelta
 
-from functions.meal_plan_generator.food_catalog import FOODS, HIGH_CALORIE_THRESHOLD, MEALS, MEALS_HIGH_CALORIE, foods_for_role
+from functions.meal_plan_generator.food_catalog import (
+    FOODS,
+    HIGH_CALORIE_THRESHOLD,
+    MEALS,
+    MEALS_HIGH_CALORIE,
+    foods_for_role,
+)
 
 LB_TO_KG = 0.453592
 IN_TO_CM = 2.54

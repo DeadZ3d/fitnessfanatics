@@ -1,8 +1,15 @@
 from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+
 from database.database import SessionLocal
-from database.models import WorkoutLog, WorkoutPlan, WorkoutPlanExercises, TrainingProgram
+from database.models import (
+    TrainingProgram,
+    WorkoutLog,
+    WorkoutPlan,
+    WorkoutPlanExercises,
+)
 from functions.workout_generator.update_progression import update_progression
 
 

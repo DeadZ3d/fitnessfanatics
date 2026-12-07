@@ -1,10 +1,10 @@
-from flask import Blueprint, render_template, session, redirect, url_for
-from flask_login import login_required, current_user
+from flask import Blueprint, redirect, render_template, session, url_for
+from flask_login import current_user, login_required
+
 from blueprints.goals.goal_selection_setup import get_goal_selection_data
 from blueprints.goals.questionnare_form import QuestionnaireForm
 from blueprints.workout.training_program_setup import create_training_setup
 from functions.questionnaire_goals import planner_goals
-
 
 goals_bp = Blueprint('goals', __name__)
 

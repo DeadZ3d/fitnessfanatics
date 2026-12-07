@@ -1,6 +1,7 @@
+from flask_login import LoginManager
+
 from database.database import SessionLocal
 from database.models import User
-from flask_login import LoginManager
 
 login_manager = LoginManager()
 

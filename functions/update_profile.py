@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+
 from database.database import SessionLocal
 from database.models import User, User_Authentication
 

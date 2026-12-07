@@ -1,10 +1,12 @@
 from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+
 from database.database import SessionLocal
-from database.models import MealPlan, Meals, MealLog
-from functions.meal_log.validate_planned_meal import validate_planned_meal
+from database.models import MealLog, MealPlan, Meals
 from functions.meal_log.validate_food_submit import get_submitted_foods
+from functions.meal_log.validate_planned_meal import validate_planned_meal
 
 
 def edit_meal(user_id, form):

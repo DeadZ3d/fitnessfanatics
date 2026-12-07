@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template, redirect, url_for, flash
-from flask_login import login_user, logout_user, login_required
+from flask import Blueprint, flash, redirect, render_template, url_for
+from flask_login import login_required, login_user, logout_user
+
 from blueprints.authentication.login_form import LoginForm
 from blueprints.authentication.register_form import RegisterForm
 from functions.login_form_validation import login_form_validation

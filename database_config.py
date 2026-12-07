@@ -1,8 +1,10 @@
 # Database configurations
 # Setting the path and SECRET_KEY PATH
-from flask_bcrypt import Bcrypt
 import os
+
 from dotenv import load_dotenv
+from flask_bcrypt import Bcrypt
+
 load_dotenv()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))

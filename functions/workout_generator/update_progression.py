@@ -1,6 +1,10 @@
 from sqlalchemy import select
-from database.models import WorkoutProgression, User
-from functions.workout_generator.exercises_progression import get_weight_increment, get_rep_range
+
+from database.models import User, WorkoutProgression
+from functions.workout_generator.exercises_progression import (
+    get_rep_range,
+    get_weight_increment,
+)
 
 
 def update_progression(
@@ -29,7 +33,7 @@ def update_progression(
         raise ValueError('User age is required.')
 
     # Get the user's rep range.
-    min_reps, max_reps = get_rep_range(
+    _min_reps, max_reps = get_rep_range(
         age=age,
         experience=experience
     )

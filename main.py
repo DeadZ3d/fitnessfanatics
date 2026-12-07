@@ -1,8 +1,11 @@
 import click
 from flask import Flask
+
+from blueprints.authentication.login_manager import login_manager
 from blueprints.authentication.routes import authentication_bp
 from blueprints.goals.routes import goals_bp
 from blueprints.home.routes import home_bp
+from blueprints.logging.routes import logging_bp
 from blueprints.meals.routes import meals_bp
 from blueprints.profile.routes import profile_bp
 from blueprints.workout.routes import workout_bp
@@ -10,8 +13,6 @@ from database.database import Base, engine
 from database_config import Config, bcrypt
 from functions.meal_plan_generator.food_cache import prefetch_all
 from functions.meal_plan_generator.upgrade_meal_tables import upgrade_meal_tables
-from blueprints.authentication.login_manager import login_manager
-from blueprints.logging.routes import logging_bp
 
 app: Flask = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 

@@ -1,14 +1,10 @@
 from datetime import timedelta
+
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+
 from database.database import SessionLocal
-from database.models import (
-    MealPlan,
-    Meals,
-    MealPlanItems,
-    MealLog,
-    FoodItemLog
-)
+from database.models import FoodItemLog, MealLog, MealPlan, MealPlanItems, Meals
 
 
 def get_meals_for_date(user_id, selected_date):

@@ -1,15 +1,16 @@
-from database.database import SessionLocal
-from functions.goal_selected import goal_selected
-from functions.workout_generator.make_training_program import make_training_program
-from functions.workout_generator.generate_workout_plan import generate_workout_plan
-from sqlalchemy import select, delete
+from sqlalchemy import delete, select
 from sqlalchemy.orm import selectinload
+
+from database.database import SessionLocal
 from database.models import (
     TrainingProgram,
     WorkoutPlan,
     WorkoutPlanExercises,
-    WorkoutProgression
+    WorkoutProgression,
 )
+from functions.goal_selected import goal_selected
+from functions.workout_generator.generate_workout_plan import generate_workout_plan
+from functions.workout_generator.make_training_program import make_training_program
 
 
 def create_training_setup(

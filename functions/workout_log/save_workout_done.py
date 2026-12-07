@@ -1,9 +1,17 @@
 from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+
 from database.database import SessionLocal
-from database.models import TrainingProgram, WorkoutPlan, WorkoutLog, WorkoutLogExercises
+from database.models import (
+    TrainingProgram,
+    WorkoutLog,
+    WorkoutLogExercises,
+    WorkoutPlan,
+)
 from functions.workout_generator.update_progression import update_progression
+
 
 def save_workout(user_id, form):
 

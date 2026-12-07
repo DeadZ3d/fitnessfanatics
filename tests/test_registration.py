@@ -1,7 +1,6 @@
 
-from functions.register_form_validation import register_form_validation
-from database.database import SessionLocal
 from database.models import User_Authentication
+from functions.register_form_validation import register_form_validation
 
 
 def test_registration_success(app, test_session, test_form):

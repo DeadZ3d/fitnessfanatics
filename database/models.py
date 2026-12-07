@@ -1,9 +1,23 @@
 from __future__ import annotations
+
 from datetime import date, datetime
+
 from flask_login import UserMixin
-from sqlalchemy import String,Integer,ForeignKey,Float,Date,DateTime,Boolean,CheckConstraint,UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from database.database import Base
+
 
 # User's Info
 class User(Base, UserMixin):
@@ -155,7 +169,7 @@ class WorkoutPlanExercises(Base):
 
     exercise: Mapped[Exercises] = relationship(back_populates='workout_plan_exercises')
     workout_plan: Mapped[WorkoutPlan] = relationship(back_populates='exercises')
-    workout_progression: Mapped[list['WorkoutProgression']] = relationship(back_populates='workout_plan_exercises')
+    workout_progression: Mapped[list[WorkoutProgression]] = relationship(back_populates='workout_plan_exercises')
 
     __table_args__ = (
         UniqueConstraint('workout_plan_id', 'exercise_order'),
@@ -179,7 +193,7 @@ class WorkoutProgression(Base):
         ForeignKey('workout_plan_exercises.workout_plan_exercises_id'),
         nullable=False)
 
-    workout_plan_exercises: Mapped['WorkoutPlanExercises'] = relationship(back_populates='workout_progression')
+    workout_plan_exercises: Mapped[WorkoutPlanExercises] = relationship(back_populates='workout_progression')
 
     __table_args__ = (
         UniqueConstraint('workout_plan_exercises_id', 'week_num'),
@@ -276,7 +290,7 @@ class FoodItems(Base):
     catalog_key: Mapped[str | None] = mapped_column(String(50), unique=True)
 
     meal_plan_items: Mapped[list[MealPlanItems]] = relationship(back_populates='food_item')
-    food_logs: Mapped[list['FoodItemLog']] = relationship(back_populates='food_item')
+    food_logs: Mapped[list[FoodItemLog]] = relationship(back_populates='food_item')
 
     __table_args__ = (
         CheckConstraint('calories_per_100g IS NULL OR calories_per_100g >= 0'),

@@ -1,5 +1,4 @@
 
-from datetime import date
 
 def get_progression(start_date, selected_date):
 

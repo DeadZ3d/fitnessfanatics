@@ -1,5 +1,7 @@
-from database.models import WorkoutPlanExercises, Exercises
-from functions.workout_generator.exercises_progression import generate_exercises_progression
+from database.models import Exercises, WorkoutPlanExercises
+from functions.workout_generator.exercises_progression import (
+    generate_exercises_progression,
+)
 
 
 # Adds exercises to a workout plan

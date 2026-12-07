@@ -1,19 +1,18 @@
 import os
+
 os.environ.setdefault('SECRET_KEY', 'testing-secret-key')
 import pytest
 from flask import Flask
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+import blueprints.workout.training_program_setup as training_setup_module
+import functions.login_form_validation as login_module
+import functions.register_form_validation as registration_module
 import functions.workout_log.save_workout_done as save_workout_module
 from database.database import Base
 from database_config import bcrypt
-import blueprints.workout.training_program_setup as training_setup_module
-import functions.register_form_validation as registration_module
-import functions.login_form_validation as login_module
-
-
-
 
 
 @pytest.fixture

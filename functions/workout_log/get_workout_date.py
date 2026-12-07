@@ -1,14 +1,15 @@
-from functions.workout_log.get_progression import get_progression
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+
 from database.database import SessionLocal
 from database.models import (
     TrainingProgram,
+    WorkoutLog,
+    WorkoutLogExercises,
     WorkoutPlan,
     WorkoutPlanExercises,
-    WorkoutLog,
-    WorkoutLogExercises
 )
+from functions.workout_log.get_progression import get_progression
 
 
 def get_workout_for_date(user_id, selected_date):

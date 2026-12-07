@@ -1,10 +1,13 @@
-from flask import Blueprint, render_template, url_for, redirect, flash, request
-from flask_login import login_required, current_user
-from blueprints.goals.routes import get_goals
-from functions.meal_plan_generator.meal_plan_service import get_week_plan, regenerate_week_plan
-from functions.meal_plan_generator.meal_planner import ProfileIncomplete
-from functions.usda_api import fdc_url, UsdaApiError, search_foods
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 
+from blueprints.goals.routes import get_goals
+from functions.meal_plan_generator.meal_plan_service import (
+    get_week_plan,
+    regenerate_week_plan,
+)
+from functions.meal_plan_generator.meal_planner import ProfileIncomplete
+from functions.usda_api import UsdaApiError, fdc_url, search_foods
 
 meals_bp = Blueprint('meals', __name__)
 

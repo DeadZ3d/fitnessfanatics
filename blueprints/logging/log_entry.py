@@ -1,4 +1,5 @@
 from sqlalchemy import select
+
 from database.database import SessionLocal
 from database.models import Goal, TrainingProgram
 
