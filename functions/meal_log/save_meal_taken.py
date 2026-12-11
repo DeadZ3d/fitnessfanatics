@@ -10,7 +10,10 @@ from functions.meal_log.validate_planned_meal import validate_planned_meal
 
 
 def save_meal(user_id, form):
-
+    print('DATE:', form.get('date'))
+    print('MEAL PLAN ID:', form.get('meal_plan_id'))
+    print('MEAL ID:', form.get('meal_id'))
+    print('FOOD COUNT:', form.get('food_count'))
     # Retrieve and validate the submitted information
     try:
         selected_date = date.fromisoformat(form.get('date') or '')

@@ -8,6 +8,7 @@ from functions.meal_plan_generator.meal_plan_service import (
 )
 from functions.meal_plan_generator.meal_planner import ProfileIncomplete
 from functions.usda_api import UsdaApiError, fdc_url, search_foods
+from functions.meal_history import get_meal_history
 
 meals_bp = Blueprint('meals', __name__)
 
@@ -54,3 +55,14 @@ def food_search():
         except UsdaApiError as exc:
             flash(str(exc), 'meal-error')
     return render_template('profile/food_search.html', query=query, results=results, fdc_url=fdc_url)
+
+
+@meals_bp.route('/meal-history')
+@login_required
+def meal_history():
+
+    history = get_meal_history(
+        int(current_user.get_id())
+    )
+
+    return render_template('profile/meal_history.html', history=history)

@@ -1,0 +1,131 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Meal History{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='meal_history.css') }}">
+{% endblock %}
+
+{% block content %}
+
+    <h1>Meal History</h1>
+
+    {% if history %}
+
+        {% for day in history %}
+
+            <div class='day-container'>
+
+                <h2 class='day-heading'>
+                    {{ day.date_taken.strftime('%B %d, %Y') }}
+                </h2>
+
+                <!-- Daily Nutrition Summary -->
+                <div class='daily-nutrition'>
+
+                    <div>
+                        <span>Calories</span>
+                        <strong>{{ day.calories }} kcal</strong>
+                    </div>
+
+                    <div>
+                        <span>Protein</span>
+                        <strong>{{ day.protein }}g</strong>
+                    </div>
+
+                    <div>
+                        <span>Carbs</span>
+                        <strong>{{ day.carbs }}g</strong>
+                    </div>
+
+                    <div>
+                        <span>Fat</span>
+                        <strong>{{ day.fat }}g</strong>
+                    </div>
+
+                </div>
+
+                <!-- Individual Meals -->
+                <div class='daily-meals'>
+
+                    {% for meal in day.meals %}
+
+                        <div class='meal-container'>
+
+                            <details class='meal-card'>
+
+                                <summary class='meal-summary'>
+
+                                    <h3>{{ meal.meal_name }}</h3>
+
+                                    <span class='meal-calories'>
+                                        {{ meal.calories }} kcal
+                                    </span>
+
+                                    <span class="meal-status">Completed</span>
+                                </summary>
+
+                                <div class='meal-details'>
+
+                                    <div class='meal-nutrition'>
+
+                                        <div>
+                                            <span>Protein</span>
+                                            <strong>{{ meal.protein }}g</strong>
+                                        </div>
+
+                                        <div>
+                                            <span>Carbs</span>
+                                            <strong>{{ meal.carbs }}g</strong>
+                                        </div>
+
+                                        <div>
+                                            <span>Fat</span>
+                                            <strong>{{ meal.fat }}g</strong>
+                                        </div>
+
+                                    </div>
+
+                                    {% for food in meal.foods %}
+
+                                        <div class='food-card'>
+
+                                            <h4>{{ food.food_name }}</h4>
+
+                                            <div class='food-stats'>
+
+                                                <span>
+                                                    Quantity: {{ food.quantity }}g
+                                                </span>
+
+                                                <span>
+                                                    {{ food.calories }} kcal
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </details>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>You haven't logged any meals yet.</p>
+
+    {% endif %}
+
+{% endblock %}

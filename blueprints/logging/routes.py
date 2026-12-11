@@ -174,3 +174,4 @@ def workout_history():
         'profile/workout_history.html',
         history=history
     )
+
