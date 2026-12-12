@@ -11,4 +11,52 @@
     {% else %}
         <h1>Welcome To Fitness Fanatics</h1>
     {% endif %}
+    
+
+{% if today_meals and today_meals.meals %}
+    <div class="day-container">
+        <h2 class="day-heading">Today's Meals</h2>
+
+        <div class="meal-container">
+            {% for meal in today_meals.meals %}
+                <details class="meal-card">
+                    <summary class="meal-summary">
+                        <h3>{{ meal.name }}</h3>
+                        <span class="meal-status">
+                            {{ meal.totals.calories|round|int }} kcal
+                        </span>
+                    </summary>
+
+                    <div class="meal-details">
+                        <div class="meal-nutrition">
+                            <div>
+                                <span>Calories: </span>
+                                <strong>
+                                    {{ meal.totals.calories|round|int }} kcal
+                                </strong>
+                            </div>
+                        </div>
+
+                        <h4>Foods</h4>
+
+                        {% for food in meal.foods %}
+                            <div class="food-card">
+                                <h4>{{ food.label }}</h4>
+                            </div>
+                        {% else %}
+                            <p>No foods listed for this meal.</p>
+                        {% endfor %}
+                    </div>
+                </details>
+            {% endfor %}
+        </div>
+    </div>
+{% else %}
+    <div class="meal-card">
+        <div class="meal-details">
+            <h3>No meals planned for today</h3>
+            <p>Your daily meal plan will appear here when available.</p>
+        </div>
+    </div>
+{% endif %}
 {% endblock %}
