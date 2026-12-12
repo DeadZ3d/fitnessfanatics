@@ -45,3 +45,37 @@ th, td {
 th {
   background-color: #f1f1f1;
 }
+
+.meal-summary {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    cursor: pointer;
+    list-style: none;
+    background-color: #ffffff;
+    border-radius: 12px;
+}
+
+.meal-summary::-webkit-details-marker {
+    display: none;
+}
+
+.meal-summary h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: #222;
+}
+
+.meal-summary::after {
+    content: "+";
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #444;
+    margin-left: 0;
+}
+
+.meal-card[open] .meal-summary::after {
+    content: "−";
+}
