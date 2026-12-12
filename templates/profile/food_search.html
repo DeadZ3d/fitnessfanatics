@@ -1,24 +1,79 @@
 {% extends 'base/base.html' %}
 
 {% block title %}Food Search{% endblock %}
+
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='meal_plan.css') }}">
 {% endblock %}
+
 {% block content %}
     <h1>Food Nutrition Search</h1>
     <p class="muted">Look up any food on USDA FoodData Central. Values are per 100 g.</p>
 
     {% include 'profile/_meal_messages.html' %}
 
-    <form method="GET" action="{{ url_for('meals.food_search') }}">
-        <input type="text" name="q" value="{{ query }}" placeholder="e.g. banana, greek yogurt" aria-label="Food name">
+    <!-- Food Search Form -->
+    <form id="food-search" method="GET" action="{{ url_for('meals.food_search') }}" data-cooldown-ms="{{ cooldown_ms }}">
+        <input type="text"
+               name="q"
+               required
+               pattern=".*\S.*"
+               value="{{ query }}"
+               placeholder="e.g. banana, greek yogurt"
+               aria-label="Food name">
+
         <button type="submit">Search</button>
     </form>
 
+    <!-- Prevent users from repeatedly submitting API requests -->
+    <script>
+        (() => {
+            const form = document.getElementById('food-search');
+            const button = form.querySelector('button');
+            const deadline = Date.now() + Number(form.dataset.cooldownMs || 0);
+            let timer;
+
+            // Update the search button countdown
+            function updateButton() {
+                clearTimeout(timer);
+
+                const remaining = deadline - Date.now();
+
+                button.disabled = remaining > 0;
+
+                button.textContent = remaining > 0
+                    ? `Search (${Math.ceil(remaining / 1000)}s)`
+                    : 'Search';
+
+                // Continue updating until the cooldown expires
+                if (remaining > 0) {
+                    timer = setTimeout(updateButton, remaining % 1000 || 1000);
+                }
+            }
+
+            // Disable the button immediately upon submission
+            form.addEventListener('submit', event => {
+                if (button.disabled) {
+                    event.preventDefault();
+                    return;
+                }
+
+                button.disabled = true;
+                button.textContent = 'Searching...';
+            });
+
+            // Restore button state when returning to the page
+            window.addEventListener('pageshow', updateButton);
+            updateButton();
+        })();
+    </script>
+
+    <!-- Display message if no matching foods are found -->
     {% if query and not results and not get_flashed_messages(category_filter=['meal-error']) %}
         <p>No foods found for "{{ query }}".</p>
     {% endif %}
 
+    <!-- Display food search results -->
     {% if results %}
         <table class="meal-table">
             <tr>
@@ -31,12 +86,19 @@
                 <th>Sugar</th>
                 <th>Sodium</th>
             </tr>
+
             {% for food in results %}
                 <tr>
                     <td>
-                        <a href="{{ fdc_url(food.fdc_id) }}" target="_blank" rel="noopener">{{ food.description }}</a>
-                        <br><span class="muted">{{ food.data_type }}</span>
+                        <a href="{{ fdc_url(food.fdc_id) }}"
+                           target="_blank"
+                           rel="noopener">
+                            {{ food.description }}
+                        </a>
+                        <br>
+                        <span class="muted">{{ food.data_type }}</span>
                     </td>
+
                     <td>{{ food.calories if food.calories is not none else '-' }}</td>
                     <td>{{ food.protein ~ ' g' if food.protein is not none else '-' }}</td>
                     <td>{{ food.carbs ~ ' g' if food.carbs is not none else '-' }}</td>
@@ -47,6 +109,14 @@
                 </tr>
             {% endfor %}
         </table>
-        <p class="disclaimer">Source: <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a>.</p>
+
+        <p class="disclaimer">
+            Source:
+            <a href="https://fdc.nal.usda.gov/"
+               target="_blank"
+               rel="noopener">
+                USDA FoodData Central
+            </a>.
+        </p>
     {% endif %}
 {% endblock %}
