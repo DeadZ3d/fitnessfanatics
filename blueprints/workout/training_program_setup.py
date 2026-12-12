@@ -40,13 +40,12 @@ def create_training_setup(
         )
         existing_plan_names = []
         
-        # Update the existing training program.
-        existing_program.experience = experience
-        existing_program.duration = duration
-        existing_program.time_of_day = time_of_day
-        existing_program.food_preferences = food_preferences
         if existing_program:
-
+            # Update the existing training program.
+            existing_program.experience = experience
+            existing_program.duration = duration
+            existing_program.time_of_day = time_of_day
+            existing_program.food_preferences = food_preferences
             program_id = existing_program.program_id
             experience = existing_program.experience
             frequency = existing_program.frequency
@@ -146,3 +145,4 @@ def create_training_setup(
         )
 
         return program_id
+
